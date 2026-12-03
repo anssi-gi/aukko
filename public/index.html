@@ -2,21 +2,22 @@
 <html lang="fi">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#131a45">
 <title>Aukko</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
-/* VOICE: rowdy party game, quick to read across a room
-   IDEA: printed game cards dealt to every phone at the table
-   PICTURE: the cards themselves – coral question card, white answer cards
-   COLOUR and TYPE: cobalt ground, coral prompt, white answers, mustard accent; Rubik 800/400
+/* VOICE: rowdy late-night party game, read across a table
+   IDEA: a card table under a warm lamp – real printed cards dealt to each phone
+   PICTURE: the cards themselves: coral question card, paper-white answer cards, coral card backs
+   COLOUR and TYPE: ink-blue table, warm lamp glow, coral, mustard accent; Rubik 800/600/400
    LAYOUT: one phone column, big tap targets, one action pinned at the bottom */
-:root{color-scheme:light dark;--bg:light-dark(#2438c9,#121a52);--bg2:light-dark(#1c2da6,#0c1240);--ink:#fff;--card:#fff;--cink:#15172b;--coral:#ff5a47;--mus:#ffc21a;--mute:light-dark(#c9d0ff,#a3abe0)}
-:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
-*{box-sizing:border-box;min-width:0}
-html,body{height:100%}
-body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+:root{--bg:#131a45;--bg2:#1c2562;--bg3:#26318a;--ink:#fff;--mute:#aab3ea;--card:#fffdf9;--cink:#17182b;--coral:#ff5a47;--coral2:#e8432f;--mus:#ffc21a;--r:16px}
+*{box-sizing:border-box;min-width:0;-webkit-tap-highlight-color:transparent}
+html,body{min-height:100%}
+body{margin:0;color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip;background:radial-gradient(120% 70% at 50% -10%,#3445b8 0%,#1d2766 45%,var(--bg) 75%) fixed,var(--bg)}
+body::before{content:"";position:fixed;inset:0;pointer-events:none;opacity:.07;background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='120' height='120'%3E%3Cfilter id='n'%3E%3CfeTurbulence baseFrequency='.9' numOctaves='2'/%3E%3C/filter%3E%3Crect width='120' height='120' filter='url(%23n)'/%3E%3C/svg%3E")}
 button,input,textarea{font:inherit}
 h1,h2{font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
 @media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
@@ -24,64 +25,79 @@ h1,h2{font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
 </head>
 <body>
 <style>
-#app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:16px 16px 120px}
-.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;font-size:14px;color:var(--mute)}
-.logo{font-weight:800;font-size:22px;color:var(--ink);white-space:nowrap}
-.logo b{display:inline-block;background:var(--coral);color:#fff;border-radius:6px;padding:0 6px;margin-right:2px;transform:rotate(-4deg)}
+#app{position:relative;max-width:560px;margin:0 auto;min-height:100vh;display:flex;flex-direction:column;padding:calc(12px + env(safe-area-inset-top)) 16px 132px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:12px;font-size:14px;color:var(--mute)}
+.logo{display:flex;align-items:center;gap:8px;font-weight:800;font-size:22px;color:#fff;white-space:nowrap}
+.mark{display:inline-grid;place-items:center;width:30px;height:38px;border-radius:7px;background:var(--coral);color:#fff;font-size:20px;transform:rotate(-8deg);box-shadow:3px 3px 0 #fff}
+.pill{display:inline-flex;align-items:center;gap:6px;background:rgba(255,255,255,.1);border-radius:999px;padding:4px 12px;white-space:nowrap}
+.pill b{color:#fff;letter-spacing:.08em}
 .lnk{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;min-height:44px;padding:0 4px}
-.langs{display:flex;gap:4px;background:var(--bg2);border-radius:999px;padding:4px}
+.langs{display:flex;gap:4px;background:rgba(0,0,0,.25);border-radius:999px;padding:4px}
 .langs button{border:0;min-height:36px;min-width:48px;border-radius:999px;background:none;color:#fff;font-weight:600;cursor:pointer}
 .langs button.on{background:var(--mus);color:var(--cink)}
-.prompt{background:var(--coral);color:#fff;border-radius:18px;padding:20px 20px 24px;font-weight:800;font-size:clamp(21px,5.6vw,27px);line-height:1.2;box-shadow:0 10px 0 rgba(0,0,0,.18)}
-.prompt small{display:block;font-weight:600;font-size:13px;opacity:.9;margin-top:12px}
-.blank{display:inline-block;min-width:3.2em;border-bottom:3px solid #fff;height:1em;vertical-align:-.1em}
+/* players strip */
+.strip{display:flex;gap:10px;overflow-x:auto;padding:4px 2px 12px;margin:0 -2px 6px;scrollbar-width:none}
+.strip::-webkit-scrollbar{display:none}
+.av{flex:none;display:flex;flex-direction:column;align-items:center;gap:4px;width:56px;font-size:12px;color:var(--mute);text-align:center}
+.av i{position:relative;display:grid;place-items:center;width:42px;height:42px;border-radius:50%;font-style:normal;font-weight:800;font-size:17px;color:#fff;box-shadow:0 0 0 2px rgba(255,255,255,.15)}
+.av.me i{box-shadow:0 0 0 2px #fff}
+.av.off{opacity:.45}
+.av.done i::after{content:"✓";position:absolute;right:-4px;bottom:-4px;width:20px;height:20px;border-radius:50%;background:var(--mus);color:var(--cink);font-size:12px;display:grid;place-items:center;box-shadow:0 0 0 2px var(--bg)}
+.av.judge i::before{content:"";position:absolute;top:-11px;left:50%;width:22px;height:13px;transform:translateX(-50%);background:var(--mus);clip-path:polygon(0 100%,0 20%,25% 60%,50% 0,75% 60%,100% 20%,100% 100%)}
+.av span{max-width:56px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+/* cards */
+.prompt{position:relative;background:linear-gradient(160deg,#ff6b57,var(--coral) 40%,var(--coral2));color:#fff;border-radius:var(--r);padding:22px 20px 14px;font-weight:800;font-size:clamp(21px,5.8vw,28px);line-height:1.2;box-shadow:0 14px 30px -10px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.35)}
+.prompt .foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;line-height:1.3;font-size:13px;font-weight:600;opacity:.92}
+.prompt .foot em{font-style:normal;display:flex;align-items:center;gap:6px}
+.badge{background:#fff;color:var(--coral2);border-radius:999px;padding:3px 10px;font-weight:800;font-size:13px;white-space:nowrap}
+.blank{display:inline-block;min-width:3.2em;border-bottom:3px solid rgba(255,255,255,.95);height:1em;vertical-align:-.1em}
 .fill{background:#fff;color:var(--cink);border-radius:6px;padding:0 6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
-.hand{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
-.card{position:relative;background:var(--card);color:var(--cink);border:0;border-radius:14px;padding:14px 14px 30px;min-height:112px;text-align:left;font-weight:600;font-size:16px;line-height:1.25;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.2);transition:transform .15s}
+.cmark{display:inline-grid;place-items:center;width:16px;height:20px;border-radius:4px;font-size:11px;font-weight:800;background:#fff;color:var(--coral2)}
+.hand{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:18px}
+.card{position:relative;background:linear-gradient(170deg,#fff,var(--card) 60%,#f3efe6);color:var(--cink);border:0;border-radius:14px;padding:14px 14px 32px;min-height:120px;text-align:left;font-weight:600;font-size:16px;line-height:1.25;cursor:pointer;box-shadow:0 8px 18px -8px rgba(0,0,0,.55),inset 0 0 0 1px rgba(0,0,0,.04);transition:transform .18s cubic-bezier(.3,1.4,.6,1),box-shadow .18s}
+.card:active{transform:scale(.97)}
 .card:disabled{cursor:default}
+.card .cm{position:absolute;left:14px;bottom:10px;display:flex;align-items:center;gap:5px;font-size:11px;color:#8a8ca3;font-weight:600}
+.card .cm::before{content:"A";display:inline-grid;place-items:center;width:13px;height:16px;border-radius:3px;background:var(--cink);color:#fff;font-size:9px}
+.card.on{transform:translateY(-8px) rotate(-1.5deg);box-shadow:0 0 0 4px var(--mus),0 16px 24px -10px rgba(0,0,0,.7)}
+.card .n{position:absolute;right:10px;bottom:8px;width:26px;height:26px;border-radius:50%;background:var(--mus);color:var(--cink);font-size:14px;font-weight:800;display:grid;place-items:center}
+.deal .card{animation:deal .45s cubic-bezier(.2,.9,.3,1.2) both;animation-delay:calc(var(--i)*55ms)}
+@keyframes deal{from{opacity:0;transform:translateY(40px) rotate(6deg) scale(.9)}}
 .card:focus-visible,.btn:focus-visible,.lnk:focus-visible,.opt:focus-visible{outline:3px solid var(--mus);outline-offset:3px}
-.card.on{transform:translateY(-6px);box-shadow:0 0 0 4px var(--mus),0 9px 0 rgba(0,0,0,.25)}
-.card .n{position:absolute;right:10px;bottom:8px;width:24px;height:24px;border-radius:50%;background:var(--mus);color:var(--cink);font-size:14px;font-weight:800;display:grid;place-items:center}
-.card .tag{position:absolute;left:14px;bottom:9px;font-size:12px;color:#7b7f99;font-weight:400}
-.sub{display:flex;flex-direction:column;gap:12px;margin-top:20px}
-.sub .card{min-height:0;padding:16px;font-size:17px;font-weight:400}
-.sub .card .fill{background:#ffe7e3;font-weight:600}
-.bar{position:fixed;left:0;right:0;bottom:0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
-.bar .in{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
-.btn{width:100%;min-height:54px;border:0;border-radius:14px;background:var(--mus);color:var(--cink);font-weight:800;font-size:18px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25)}
-.btn:disabled{opacity:.45;cursor:default}
-.btn.ghost{background:var(--bg2);color:#fff;min-height:46px;font-size:16px;font-weight:600}
-.note{background:var(--bg2);border-radius:14px;padding:14px 16px;margin-top:16px;color:var(--mute)}
-.note b{color:#fff}
+/* judge */
+.sub{display:flex;flex-direction:column;gap:12px;margin-top:18px;perspective:1200px}
+.sub .card{min-height:76px;padding:16px 16px 30px;font-size:17px;font-weight:400}
+.sub .card .fill{background:#ffe5e0;font-weight:600}
+.back{display:grid;place-items:center;min-height:76px;border:0;border-radius:14px;cursor:pointer;color:#fff;font-weight:800;font-size:22px;background:repeating-linear-gradient(45deg,rgba(255,255,255,.08) 0 10px,transparent 10px 20px),linear-gradient(160deg,#ff6b57,var(--coral2));box-shadow:0 8px 18px -8px rgba(0,0,0,.55),inset 0 0 0 3px rgba(255,255,255,.25)}
+.back:disabled{cursor:default;opacity:.85}
+.back.next{box-shadow:0 0 0 3px var(--mus),0 8px 18px -8px rgba(0,0,0,.55)}
+.flip{animation:flip .55s cubic-bezier(.3,1.2,.5,1) both}
+@keyframes flip{from{transform:rotateY(90deg) scale(.95);opacity:.3}}
+/* winner */
+.winner{text-align:center;margin:6px 0 14px}
+.winner p{margin:0;color:var(--mute)}
+.winner h2{font-size:clamp(32px,9vw,46px);margin-top:4px;color:var(--mus)}
+.pop{animation:pop .6s cubic-bezier(.2,1.6,.4,1) both}
+@keyframes pop{from{transform:scale(.6) rotate(-6deg);opacity:0}}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:5}
+.board{list-style:none;padding:0;margin:18px 0 0;display:flex;flex-direction:column;gap:8px}
+.board li{position:relative;display:grid;grid-template-columns:auto minmax(0,1fr) auto auto;align-items:center;gap:10px;background:rgba(255,255,255,.07);border-radius:12px;padding:10px 12px;overflow:hidden;font-weight:600}
+.board li .bar{position:absolute;left:0;top:0;bottom:0;background:rgba(255,194,26,.16);z-index:0;transition:width .6s}
+.board li>*{position:relative;z-index:1}
+.board .av{width:auto}.board .av i{width:32px;height:32px;font-size:14px}
+.board .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.board em{font-style:normal;font-weight:400;font-size:13px;color:var(--mute)}
+.board .pts{font-weight:800;color:var(--mus);white-space:nowrap}
+.board .x{width:34px;height:34px;border:0;border-radius:10px;background:rgba(255,255,255,.12);color:#fff;font-size:20px;cursor:pointer}
+/* bottom bar */
+.bar-b{position:fixed;left:0;right:0;bottom:0;z-index:4;padding:16px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,rgba(19,26,69,.92) 35%)}
+.bar-b .in{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.btn{width:100%;min-height:56px;border:0;border-radius:14px;background:var(--mus);color:var(--cink);font-weight:800;font-size:18px;cursor:pointer;box-shadow:0 5px 0 #c48f00;transition:transform .1s,box-shadow .1s}
+.btn:active{transform:translateY(3px);box-shadow:0 2px 0 #c48f00}
+.btn:disabled{opacity:.45;cursor:default;transform:none;box-shadow:0 5px 0 #c48f00}
+.btn.ghost{background:rgba(255,255,255,.1);color:#fff;min-height:46px;font-size:16px;font-weight:600;box-shadow:none}
+.note{background:rgba(0,0,0,.22);border-radius:14px;padding:14px 16px;margin-top:16px;color:var(--mute)}
 .err{color:var(--mus);font-size:14px;margin:8px 0 0;min-height:1em}
-</style>
-<style>
-.home h1{font-size:clamp(40px,11vw,56px);margin:4px 0 6px}
-.home h1 b{display:inline-block;background:var(--coral);border-radius:10px;padding:0 10px;transform:rotate(-3deg)}
-.lead{color:var(--mute);margin:0 0 20px;max-width:40ch}
-.sec{background:var(--bg2);border-radius:18px;padding:16px;margin-bottom:14px}
-.sec h2{font-size:18px;margin-bottom:10px}
-.sec label{display:block;font-size:14px;color:var(--mute);margin:12px 0 6px}
-input[type=text],textarea{width:100%;min-height:48px;border:2px solid transparent;border-radius:12px;padding:10px 12px;background:#fff;color:var(--cink);font-size:16px}
-input:focus,textarea:focus{outline:none;border-color:var(--mus)}
-textarea{min-height:96px;resize:vertical;line-height:1.4}
-#code{text-transform:uppercase;letter-spacing:.3em;font-weight:800;font-size:22px;text-align:center}
-.row{display:flex;gap:8px}
-.row .btn{width:auto;flex:0 0 auto;padding:0 20px;min-height:48px;font-size:16px}
-.opts{display:flex;gap:8px;flex-wrap:wrap}
-.opt{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid rgba(255,255,255,.35);background:none;color:#fff;font-weight:600;cursor:pointer}
-.opt.on{background:var(--mus);border-color:var(--mus);color:var(--cink)}
-.bigcode{text-align:center;margin:10px 0 18px}
-.bigcode span{display:block;font-size:14px;color:var(--mute)}
-.bigcode strong{display:inline-block;font-size:clamp(52px,16vw,76px);font-weight:800;letter-spacing:.12em;background:#fff;color:var(--cink);border-radius:18px;padding:4px 18px 4px 26px;margin-top:6px;box-shadow:0 8px 0 rgba(0,0,0,.2);transform:rotate(-2deg)}
-.plist{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-direction:column;gap:8px}
-.plist li{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--bg2);border-radius:12px;padding:11px 14px;font-weight:600}
-.plist li.lead1{box-shadow:inset 0 0 0 2px var(--mus)}
-.plist em{font-style:normal;font-weight:400;font-size:13px;color:var(--mute)}
-.plist .pts{font-weight:800;font-size:19px;color:var(--mus);white-space:nowrap}
-.plist .x{width:36px;height:36px;margin-left:8px;border:0;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font-size:20px;cursor:pointer;flex:none}
-.add{width:100%;min-height:48px;margin-top:10px;border:2px dashed rgba(255,255,255,.4);border-radius:12px;background:none;color:#fff;font-weight:600;cursor:pointer}
-.plist .ok{color:var(--mus);font-weight:800;white-space:nowrap}
 .status{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:26px 0 6px}
 .status h2{font-size:clamp(24px,6.6vw,32px)}
 .status p{margin:0;color:var(--mute);max-width:32ch}
@@ -89,19 +105,44 @@ textarea{min-height:96px;resize:vertical;line-height:1.4}
 .dots i{width:12px;height:12px;border-radius:50%;background:var(--mus);animation:b 1s infinite alternate}
 .dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
 @keyframes b{to{transform:translateY(-8px);opacity:.5}}
-.winner{text-align:center;margin:4px 0 16px}
-.winner p{margin:0;color:var(--mute)}
-.winner h2{font-size:clamp(30px,8vw,42px);margin-top:4px}
+</style>
+<style>
+.home h1{font-size:clamp(42px,12vw,60px);margin:8px 0 8px}
+.home h1 b{display:inline-block;background:var(--coral);border-radius:10px;padding:0 10px;transform:rotate(-3deg);box-shadow:4px 4px 0 #fff}
+.lead{color:var(--mute);margin:0 0 18px;max-width:40ch}
+.hero{position:relative;height:150px;margin:4px 0 18px}
+.hero div{position:absolute;width:118px;height:148px;border-radius:12px;padding:12px;font-weight:800;font-size:14px;line-height:1.2;box-shadow:0 14px 26px -12px rgba(0,0,0,.7)}
+.hero .h1{left:calc(50% - 150px);top:6px;background:var(--coral);color:#fff;transform:rotate(-10deg)}
+.hero .h2{left:calc(50% - 59px);top:0;background:var(--card);color:var(--cink);transform:rotate(2deg)}
+.hero .h3{left:calc(50% + 32px);top:10px;background:var(--card);color:var(--cink);transform:rotate(11deg)}
+.sec{background:rgba(0,0,0,.22);border-radius:18px;padding:16px;margin-bottom:14px}
+.sec h2{font-size:18px;margin-bottom:10px}
+.sec label{display:block;font-size:14px;color:var(--mute);margin:12px 0 6px}
+input[type=text],textarea{width:100%;min-height:50px;border:2px solid transparent;border-radius:12px;padding:10px 12px;background:#fff;color:var(--cink);font-size:16px}
+input:focus,textarea:focus{outline:none;border-color:var(--mus)}
+textarea{min-height:96px;resize:vertical;line-height:1.4}
+#code{text-transform:uppercase;letter-spacing:.3em;font-weight:800;font-size:22px;text-align:center}
+.row{display:flex;gap:8px}
+.row .btn{width:auto;flex:0 0 auto;padding:0 20px;min-height:50px;font-size:16px}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opt{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid rgba(255,255,255,.3);background:none;color:#fff;font-weight:600;cursor:pointer}
+.opt.on{background:var(--mus);border-color:var(--mus);color:var(--cink)}
+.bigcode{text-align:center;margin:8px 0 14px}
+.bigcode span{display:block;font-size:14px;color:var(--mute)}
+.bigcode strong{display:inline-block;font-size:clamp(54px,17vw,80px);font-weight:800;letter-spacing:.12em;background:var(--card);color:var(--cink);border-radius:18px;padding:4px 18px 4px 28px;margin-top:6px;box-shadow:0 14px 28px -12px rgba(0,0,0,.7),6px 6px 0 var(--coral);transform:rotate(-2deg)}
+.add{width:100%;min-height:50px;margin-top:10px;border:2px dashed rgba(255,255,255,.35);border-radius:12px;background:none;color:#fff;font-weight:600;cursor:pointer}
 </style>
 
 <div id="app"></div>
-<div class="bar" id="bar" hidden><div class="in" id="barIn"></div></div>
+<canvas id="fx" hidden></canvas>
+<div class="bar-b" id="bar" hidden><div class="in" id="barIn"></div></div>
 
 <script>
 {
 const T={
-fi:{tag:'3–10 pelaajaa, jokainen omalla puhelimellaan',h1:'Täytä <b>aukko</b>.',lead:'Tuomari lukee kysymyskortin, muut täyttävät aukon hauskimmalla vastauksellaan.',name:'Nimesi',join:'Liity peliin',code:'Pelikoodi',go:'Liity',create:'Luo uusi peli',goal:'Pisteitä voittoon',cardLang:'Korttien kieli',custom:'Omat vastauskortit (valinnainen)',customPh:'Yksi kortti per rivi',createBtn:'Luo peli',needName:'Kirjoita ensin nimesi.',badCode:'Peliä ei löytynyt tällä koodilla.',offline:'Yhteys palvelimeen katkesi – yhdistetään uudelleen…',full:'Palvelin on täynnä, yritä hetken päästä.',tooMany:'Peli on täynnä (enintään 12 pelaajaa).',gone:'Et ole enää tässä pelissä. Liity uudelleen koodilla.',away:'poissa',bot:'virtuaali',addBot:'+ Lisää virtuaalipelaaja',rmBot:'Poista',hostNote:'Olet pelinjohtaja: sinä aloitat pelin ja voit ohittaa hitaat pelaajat.',lobby:'Odotetaan pelaajia',share:'Pyydä kavereita avaamaan tämä sama sivu ja syöttämään koodi.',players:'Pelaajat',host:'pelinjohtaja',you:'sinä',judge:'tuomari',start:'Aloita peli',need:n=>`Tarvitaan vielä ${n} pelaaja${n>1?'a':''}`,waitHost:'Odotetaan, että pelinjohtaja aloittaa pelin.',round:n=>`Kierros ${n}`,youJudge:'Olet tuomari',readAloud:'Lue kysymys ääneen ja odota vastauksia.',pick1:'Valitse yksi kortti',pick2:'Valitse kaksi korttia järjestyksessä',pickN:n=>`Valitse vielä ${n}`,play:'Pelaa',sent:'Vastaus lähetetty',waitOthers:'Odotetaan muita pelaajia…',answered:(a,b)=>`${a}/${b} vastannut`,skip:'Jatka ilman puuttuvia',judging:'Tuomari valitsee hauskimman…',choose:'Valitse hauskin vastaus',crown:'Julista voittaja',hostPick:'Pelinjohtajana voit valita tuomarin puolesta.',answers:n=>`${n} vastausta`,roundWin:'Kierroksen voittaja',gameWin:'Pelin voittaja',next:'Seuraava kierros',again:'Uusi peli samalla porukalla',leave:'Poistu',sure:'Varmasti?',connecting:'Yhdistetään…',slow:'Yhteys on hidas – tiedot voivat olla vanhoja.',late:'Liityit kesken kierroksen – pääset mukaan heti.',noCards:'Kortit loppuivat kesken.',played:'vastasi'},
-sv:{tag:'3–10 spelare, var och en med sin egen telefon',h1:'Fyll i <b>luckan</b>.',lead:'Domaren läser frågekortet, de andra fyller i luckan med sitt roligaste svar.',name:'Ditt namn',join:'Gå med i ett spel',code:'Spelkod',go:'Gå med',create:'Skapa nytt spel',goal:'Poäng för att vinna',cardLang:'Kortens språk',custom:'Egna svarskort (valfritt)',customPh:'Ett kort per rad',createBtn:'Skapa spel',needName:'Skriv först ditt namn.',badCode:'Inget spel hittades med den koden.',offline:'Anslutningen till servern bröts – ansluter igen…',full:'Servern är full, försök om en stund.',tooMany:'Spelet är fullt (högst 12 spelare).',gone:'Du är inte längre med i spelet. Gå med igen med koden.',away:'borta',bot:'virtuell',addBot:'+ Lägg till virtuell spelare',rmBot:'Ta bort',hostNote:'Du är spelledare: du startar spelet och kan hoppa över långsamma spelare.',lobby:'Väntar på spelare',share:'Be vännerna öppna samma sida och skriva in koden.',players:'Spelare',host:'spelledare',you:'du',judge:'domare',start:'Starta spelet',need:n=>`Behöver ${n} spelare till`,waitHost:'Väntar på att spelledaren startar spelet.',round:n=>`Omgång ${n}`,youJudge:'Du är domare',readAloud:'Läs frågan högt och vänta på svaren.',pick1:'Välj ett kort',pick2:'Välj två kort i ordning',pickN:n=>`Välj ${n} till`,play:'Spela',sent:'Svaret skickat',waitOthers:'Väntar på de andra…',answered:(a,b)=>`${a}/${b} har svarat`,skip:'Fortsätt utan de som saknas',judging:'Domaren väljer det roligaste…',choose:'Välj det roligaste svaret',crown:'Utse vinnare',hostPick:'Som spelledare kan du välja i domarens ställe.',answers:n=>`${n} svar`,roundWin:'Omgångens vinnare',gameWin:'Spelets vinnare',next:'Nästa omgång',again:'Nytt spel med samma gäng',leave:'Lämna',sure:'Säker?',connecting:'Ansluter…',slow:'Anslutningen är långsam – uppgifterna kan vara gamla.',late:'Du gick med mitt i en omgång – du är med direkt.',noCards:'Korten tog slut.',played:'har svarat'}};
+fi:{pickBadge:n=>`Valitse ${n}`,reveal:'Käännä seuraava',tapReveal:'Käännä kortit yksi kerrallaan ja lue ääneen',revealing:n=>`${n} kääntää kortteja…`,heroQ:'Mikä nousee aamulla? ____',heroA1:'Aamuteltta',heroA2:'Mummon tuhkat purkissa',tag:'3–10 pelaajaa, jokainen omalla puhelimellaan',h1:'Täytä <b>aukko</b>.',lead:'Tuomari lukee kysymyskortin, muut täyttävät aukon hauskimmalla vastauksellaan.',name:'Nimesi',join:'Liity peliin',code:'Pelikoodi',go:'Liity',create:'Luo uusi peli',goal:'Pisteitä voittoon',cardLang:'Korttien kieli',custom:'Omat vastauskortit (valinnainen)',customPh:'Yksi kortti per rivi',createBtn:'Luo peli',needName:'Kirjoita ensin nimesi.',badCode:'Peliä ei löytynyt tällä koodilla.',offline:'Yhteys palvelimeen katkesi – yhdistetään uudelleen…',full:'Palvelin on täynnä, yritä hetken päästä.',tooMany:'Peli on täynnä (enintään 12 pelaajaa).',gone:'Et ole enää tässä pelissä. Liity uudelleen koodilla.',away:'poissa',bot:'virtuaali',addBot:'+ Lisää virtuaalipelaaja',rmBot:'Poista',hostNote:'Olet pelinjohtaja: sinä aloitat pelin ja voit ohittaa hitaat pelaajat.',lobby:'Odotetaan pelaajia',share:'Pyydä kavereita avaamaan tämä sama sivu ja syöttämään koodi.',players:'Pelaajat',host:'pelinjohtaja',you:'sinä',judge:'tuomari',start:'Aloita peli',need:n=>`Tarvitaan vielä ${n} pelaaja${n>1?'a':''}`,waitHost:'Odotetaan, että pelinjohtaja aloittaa pelin.',round:n=>`Kierros ${n}`,youJudge:'Olet tuomari',readAloud:'Lue kysymys ääneen ja odota vastauksia.',pick1:'Valitse yksi kortti',pick2:'Valitse kaksi korttia järjestyksessä',pickN:n=>`Valitse vielä ${n}`,play:'Pelaa',sent:'Vastaus lähetetty',waitOthers:'Odotetaan muita pelaajia…',answered:(a,b)=>`${a}/${b} vastannut`,skip:'Jatka ilman puuttuvia',judging:'Tuomari valitsee hauskimman…',choose:'Valitse hauskin vastaus',crown:'Julista voittaja',hostPick:'Pelinjohtajana voit valita tuomarin puolesta.',answers:n=>`${n} vastausta`,roundWin:'Kierroksen voittaja',gameWin:'Pelin voittaja',next:'Seuraava kierros',again:'Uusi peli samalla porukalla',leave:'Poistu',sure:'Varmasti?',connecting:'Yhdistetään…',slow:'Yhteys on hidas – tiedot voivat olla vanhoja.',late:'Liityit kesken kierroksen – pääset mukaan heti.',noCards:'Kortit loppuivat kesken.',played:'vastasi'},
+sv:{pickBadge:n=>`Välj ${n}`,reveal:'Vänd nästa',tapReveal:'Vänd korten ett i taget och läs högt',revealing:n=>`${n} vänder korten…`,heroQ:'Vad står upp på morgonen? ____',heroA1:'Morgontältet',heroA2:'Mormors aska i en burk',tag:'3–10 spelare, var och en med sin egen telefon',h1:'Fyll i <b>luckan</b>.',lead:'Domaren läser frågekortet, de andra fyller i luckan med sitt roligaste svar.',name:'Ditt namn',join:'Gå med i ett spel',code:'Spelkod',go:'Gå med',create:'Skapa nytt spel',goal:'Poäng för att vinna',cardLang:'Kortens språk',custom:'Egna svarskort (valfritt)',customPh:'Ett kort per rad',createBtn:'Skapa spel',needName:'Skriv först ditt namn.',badCode:'Inget spel hittades med den koden.',offline:'Anslutningen till servern bröts – ansluter igen…',full:'Servern är full, försök om en stund.',tooMany:'Spelet är fullt (högst 12 spelare).',gone:'Du är inte längre med i spelet. Gå med igen med koden.',away:'borta',bot:'virtuell',addBot:'+ Lägg till virtuell spelare',rmBot:'Ta bort',hostNote:'Du är spelledare: du startar spelet och kan hoppa över långsamma spelare.',lobby:'Väntar på spelare',share:'Be vännerna öppna samma sida och skriva in koden.',players:'Spelare',host:'spelledare',you:'du',judge:'domare',start:'Starta spelet',need:n=>`Behöver ${n} spelare till`,waitHost:'Väntar på att spelledaren startar spelet.',round:n=>`Omgång ${n}`,youJudge:'Du är domare',readAloud:'Läs frågan högt och vänta på svaren.',pick1:'Välj ett kort',pick2:'Välj två kort i ordning',pickN:n=>`Välj ${n} till`,play:'Spela',sent:'Svaret skickat',waitOthers:'Väntar på de andra…',answered:(a,b)=>`${a}/${b} har svarat`,skip:'Fortsätt utan de som saknas',judging:'Domaren väljer det roligaste…',choose:'Välj det roligaste svaret',crown:'Utse vinnare',hostPick:'Som spelledare kan du välja i domarens ställe.',answers:n=>`${n} svar`,roundWin:'Omgångens vinnare',gameWin:'Spelets vinnare',next:'Nästa omgång',again:'Nytt spel med samma gäng',leave:'Lämna',sure:'Säker?',connecting:'Ansluter…',slow:'Anslutningen är långsam – uppgifterna kan vara gamla.',late:'Du gick med mitt i en omgång – du är med direkt.',noCards:'Korten tog slut.',played:'har svarat'}};
+
 
 
 const $=s=>document.querySelector(s);
@@ -114,9 +155,15 @@ try{Object.assign(L,JSON.parse(localStorage.getItem(LS))||{})}catch(e){}
 if(!L.token||L.token.length<16){L.token=(crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join(''))}
 const keep=()=>{try{localStorage.setItem(LS,JSON.stringify(L))}catch(e){}};keep();
 let ws=null,online=false,G=null,err='',sel=[],selRound=0,judgePick=null,leaveArm=false,retry=0,wanted=null;
+let dealtRound=-1,shownRevealed=0,revealRound=-1,fxRound=-1,lastBuzz='';
 const lang=()=>(G&&G.lang)||L.lang;
 const t=(k,...a)=>{const v=T[lang()][k];return typeof v==='function'?v(...a):v};
-const name=id=>{const p=G&&G.players.find(x=>x.id===id);return p?p.name:'?'};
+const P=id=>G&&G.players.find(x=>x.id===id);
+const name=id=>{const p=P(id);return p?p.name:'?'};
+const COLS=['#ff5a47','#ffb020','#2bb673','#18a0d8','#8b5cf6','#ec4899','#f97316','#14b8a6','#6366f1','#84cc16','#e11d48','#0ea5e9'];
+const col=id=>{let h=0;for(const c of String(id))h=(h*31+c.charCodeAt(0))>>>0;return COLS[h%COLS.length]};
+const ini=n=>esc((String(n||'?').trim()[0]||'?').toUpperCase());
+const buzz=(key,pat)=>{if(lastBuzz===key)return;lastBuzz=key;try{navigator.vibrate&&navigator.vibrate(pat)}catch(e){}};
 
 function fillPrompt(p,ans){
   let i=0;
@@ -127,6 +174,10 @@ function fillPrompt(p,ans){
     const s=String(a);
     return '<span class="fill">'+esc(start?s:s.charAt(0).toLowerCase()+s.slice(1))+'</span>';
   });
+}
+function promptCard(text,ans,foot){
+  const n=picks(text);
+  return `<div class="prompt">${fillPrompt(text,ans)}<div class="foot"><em><span class="cmark">A</span>${foot||''}</em>${n>1?`<span class="badge">${t('pickBadge',n)}</span>`:''}</div></div>`;
 }
 function setBar(h){bar.hidden=!h;barIn.innerHTML=h||''}
 
@@ -145,24 +196,27 @@ function send(m){m.token=L.token;if(ws&&ws.readyState===1)ws.send(JSON.stringify
 
 /* ---------- näkymät ---------- */
 function topBar(){
-  return `<div class="top"><span class="logo"><b>A</b>ukko</span><span>${esc(G.code)}${G.round?' · '+t('round',G.round):''}</span><button class="lnk" data-a="leave">${leaveArm?t('sure'):t('leave')}</button></div>`;
+  return `<div class="top"><span class="logo"><span class="mark">A</span>Aukko</span><span class="pill"><b>${esc(G.code)}</b>${G.round?' · '+t('round',G.round):''}</span><button class="lnk" data-a="leave">${leaveArm?t('sure'):t('leave')}</button></div>`;
 }
-function plist(mode){
-  const ps=G.players.slice();
-  if(mode==='score')ps.sort((a,b)=>b.score-a.score);
-  const top=Math.max(0,...ps.map(p=>p.score));
-  return `<ul class="plist">${ps.map(p=>{
-    const tags=[p.id===G.you?t('you'):'',p.bot?t('bot'):'',p.id===G.host?t('host'):'',G.phase!=='lobby'&&p.id===G.judge?t('judge'):'',p.on?'':t('away')].filter(Boolean).join(' · ');
-    const rm=p.bot&&G.host===G.you&&(mode==='lobby'||mode==='score')?`<button class="x" data-a="rmBot" data-id="${esc(p.id)}" aria-label="${t('rmBot')} ${esc(p.name)}">×</button>`:'';
-    const right=mode==='lobby'?rm:mode==='score'&&rm?`<span style="display:flex;align-items:center"><span class="pts">${p.score}/${G.goal}</span>${rm}</span>`:mode==='play'?(p.played?'<span class="ok">✓</span>':''):`<span class="pts">${p.score}/${G.goal}</span>`;
-    return `<li class="${mode==='score'&&top>0&&p.score===top?'lead1':''}"><span>${esc(p.name)}${tags?` <em>${esc(tags)}</em>`:''}</span>${right}</li>`}).join('')}</ul>`;
+function strip(){
+  return `<div class="strip">${G.players.map(p=>`<div class="av${p.id===G.you?' me':''}${p.on?'':' off'}${p.played?' done':''}${G.phase!=='lobby'&&p.id===G.judge?' judge':''}"><i style="background:${col(p.id)}">${ini(p.name)}</i><span>${esc(p.id===G.you?t('you'):p.name)}</span></div>`).join('')}</div>`;
 }
+function board(){
+  const ps=G.players.slice().sort((a,b)=>b.score-a.score),isHost=G.host===G.you;
+  return `<ul class="board">${ps.map(p=>{
+    const tags=[p.id===G.you?t('you'):'',p.bot?t('bot'):'',p.id===G.host?t('host'):'',p.on?'':t('away')].filter(Boolean).join(' · ');
+    const rm=p.bot&&isHost?`<button class="x" data-a="rmBot" data-id="${esc(p.id)}" aria-label="${t('rmBot')} ${esc(p.name)}">×</button>`:'<span></span>';
+    const w=G.phase==='lobby'?0:Math.min(100,p.score/G.goal*100);
+    return `<li><span class="bar" style="width:${w}%"></span><span class="av"><i style="background:${col(p.id)}">${ini(p.name)}</i></span><span class="nm">${esc(p.name)}${tags?` <em>${esc(tags)}</em>`:''}</span>${G.phase==='lobby'?'<span></span>':`<span class="pts">${p.score}/${G.goal}</span>`}${rm}</li>`}).join('')}</ul>`;
+}
+function botBtn(){return G.host===G.you&&G.players.length<12?`<button class="add" data-a="addBot">${t('addBot')}</button>`:''}
 function home(){
   setBar('');
   const h=(location.hash||'').replace('#','').toUpperCase();
   const pre=/^[A-Z]{4}$/.test(h)?h:'';
   return `<div class="home">
-  <div class="top"><span class="logo"><b>A</b>ukko</span><div class="langs">${['fi','sv'].map(l=>`<button class="${L.lang===l?'on':''}" data-a="lang" data-l="${l}" aria-pressed="${L.lang===l}">${l.toUpperCase()}</button>`).join('')}</div></div>
+  <div class="top"><span class="logo"><span class="mark">A</span>Aukko</span><div class="langs">${['fi','sv'].map(l=>`<button class="${L.lang===l?'on':''}" data-a="lang" data-l="${l}" aria-pressed="${L.lang===l}">${l.toUpperCase()}</button>`).join('')}</div></div>
+  <div class="hero" aria-hidden="true"><div class="h1">${esc(t('heroQ'))}</div><div class="h2">${esc(t('heroA1'))}</div><div class="h3">${esc(t('heroA2'))}</div></div>
   <h1>${t('h1')}</h1><p class="lead">${t('lead')} ${t('tag')}.</p>
   ${online?'':`<div class="note">${t('connecting')}</div>`}
   <div class="sec"><label for="nm" style="margin-top:0">${t('name')}</label><input type="text" id="nm" maxlength="20" autocomplete="off" value="${esc(L.name)}"></div>
@@ -175,51 +229,59 @@ function home(){
   </div>
   <p class="err">${esc(err)}</p></div>`;
 }
-function botBtn(){return G.host===G.you&&G.players.length<12?`<button class="add" data-a="addBot">${t('addBot')}</button>`:''}
 function lobby(){
   const isHost=G.host===G.you,n=G.players.length;
   setBar(isHost?`<button class="btn" data-a="start" ${n>=3?'':'disabled'}>${n>=3?t('start'):t('need',3-n)}</button>`:'');
   return topBar()+`<div class="bigcode"><span>${t('code')}</span><strong>${esc(G.code)}</strong></div>
    <div class="status" style="padding-top:4px"><h2>${t('lobby')}</h2><p>${t('share')}</p>${isHost?'':`<div class="dots"><i></i><i></i><i></i></div><p>${t('waitHost')}</p>`}</div>
-   ${plist('lobby')}${botBtn()}${isHost?`<div class="note">${t('hostNote')}</div>`:''}`;
+   ${board()}${botBtn()}${isHost?`<div class="note">${t('hostNote')}</div>`:''}`;
 }
 function play(){
   const p=G.prompt,need=picks(p),isJ=G.judge===G.you,isHost=G.host===G.you;
   if(selRound!==G.round){sel=[];selRound=G.round}
-  const me=G.players.find(x=>x.id===G.you)||{};
+  const me=P(G.you)||{};
   const act=G.players.filter(x=>x.id!==G.judge),done=act.filter(x=>x.played).length;
   const skip=isHost&&done>0&&done<act.length?`<button class="btn ghost" data-a="skip">${t('skip')}</button>`:'';
   if(p==null){setBar('');return topBar()+`<div class="note">${t('noCards')}</div>`}
   if(isJ){
+    buzz('j'+G.round,[60,40,60]);
     setBar(skip);
-    return topBar()+`<div class="prompt">${fillPrompt(p)}<small>${t('youJudge')} · ${t('answered',done,act.length)}</small></div>
-    <div class="status"><h2>${t('youJudge')}</h2><p>${t('readAloud')}</p></div>${plist('play')}`;
+    return topBar()+strip()+promptCard(p,null,t('answered',done,act.length))+`<div class="status"><h2>${t('youJudge')}</h2><p>${t('readAloud')}</p></div>`;
   }
   if(me.played){
     setBar(skip);
-    return topBar()+`<div class="prompt">${fillPrompt(p)}<small>${esc(name(G.judge))} · ${t('judge')}</small></div>
-    <div class="status"><div class="dots"><i></i><i></i><i></i></div><h2>${t('sent')}</h2><p>${t('waitOthers')} ${t('answered',done,act.length)}</p></div>${plist('play')}`;
+    return topBar()+strip()+promptCard(p,null,esc(name(G.judge))+' · '+t('judge'))+`<div class="status"><div class="dots"><i></i><i></i><i></i></div><h2>${t('sent')}</h2><p>${t('waitOthers')} ${t('answered',done,act.length)}</p></div>`;
   }
   const ids=G.hand.map(h=>h.i);sel=sel.filter(c=>ids.includes(c));
   const left=need-sel.length,txt=i=>(G.hand.find(h=>h.i===i)||{}).text;
+  const deal=dealtRound!==G.round;dealtRound=G.round;
   setBar(`<button class="btn" data-a="play" ${left===0?'':'disabled'}>${left===0?t('play'):t('pickN',left)}</button>`+skip);
-  return topBar()+`<div class="prompt">${fillPrompt(p,sel.length?sel.map(txt):null)}<small>${esc(name(G.judge))} · ${t('judge')} — ${need>1?t('pick2'):t('pick1')}</small></div>
-    <div class="hand">${G.hand.map(h=>{const k=sel.indexOf(h.i);return `<button class="card ${k>=0?'on':''}" data-a="pick" data-c="${h.i}" aria-pressed="${k>=0}">${esc(h.text)}${k>=0?`<span class="n">${k+1}</span>`:''}<span class="tag">Aukko</span></button>`}).join('')}</div>`;
+  return topBar()+strip()+promptCard(p,sel.length?sel.map(txt):null,esc(name(G.judge))+' · '+t('judge'))+
+    `<div class="hand${deal?' deal':''}">${G.hand.map((h,k)=>{const n=sel.indexOf(h.i);return `<button class="card ${n>=0?'on':''}" style="--i:${k}" data-a="pick" data-c="${h.i}" aria-pressed="${n>=0}">${esc(h.text)}${n>=0?`<span class="n">${n+1}</span>`:''}<span class="cm">Aukko</span></button>`}).join('')}</div>`;
 }
 function judge(){
-  const can=G.judge===G.you||G.host===G.you;
+  const jb=(P(G.judge)||{}).bot,can=G.judge===G.you||(G.host===G.you&&!jb),n=G.subs.length,rev=G.revealed||0,all=rev>=n;
   if(judgePick&&judgePick.r!==G.round)judgePick=null;
+  if(revealRound!==G.round){revealRound=G.round;shownRevealed=0}
   const jp=judgePick?judgePick.i:null;
-  setBar(can?`<button class="btn" data-a="crown" ${jp!=null?'':'disabled'}>${t('crown')}</button>`:'');
-  return topBar()+`<div class="prompt">${fillPrompt(G.prompt)}<small>${can?t('choose'):t('judging')} · ${t('answers',G.subs.length)}</small></div>
-   ${G.judge!==G.you&&G.host===G.you?`<div class="note">${t('hostPick')}</div>`:''}
-   <div class="sub">${G.subs.map((s,i)=>`<button class="card ${jp===i?'on':''}" data-a="sub" data-i="${i}" ${can?'':'disabled'} aria-pressed="${jp===i}">${fillPrompt(G.prompt,s.c)}</button>`).join('')}</div>`;
+  if(G.judge===G.you)buzz('r'+G.round,[40]);
+  if(can&&!all)setBar(`<button class="btn" data-a="reveal">${t('reveal')} (${rev+1}/${n})</button>`);
+  else setBar(can?`<button class="btn" data-a="crown" ${jp!=null?'':'disabled'}>${t('crown')}</button>`:'');
+  const html=topBar()+strip()+promptCard(G.prompt,null,all?(can?t('choose'):t('judging')):(can?t('tapReveal'):t('revealing',esc(name(G.judge)))))+
+   (G.judge!==G.you&&G.host===G.you&&!jb?`<div class="note">${t('hostPick')}</div>`:'')+
+   `<div class="sub">${G.subs.map((s,i)=>{
+     if(!s.c)return `<button class="back${can&&i===rev?' next':''}" data-a="reveal" ${can&&i===rev?'':'disabled'} aria-label="${t('reveal')}">A</button>`;
+     const anim=i>=shownRevealed?' flip':'';
+     return `<button class="card${anim}${jp===i?' on':''}" data-a="sub" data-i="${i}" ${can&&all?'':'disabled'} aria-pressed="${jp===i}">${fillPrompt(G.prompt,s.c)}<span class="cm">${i+1}/${n}</span></button>`}).join('')}</div>`;
+  shownRevealed=rev;
+  return html;
 }
 function result(){
   const s=G.subs[G.win]||{p:null,c:[]},over=G.phase==='over';
+  if(fxRound!==G.round){fxRound=G.round;setTimeout(()=>confetti(over?260:120),60);if(s.p===G.you)buzz('w'+G.round,[80,50,80,50,160])}
   setBar(`<button class="btn" data-a="next">${over?t('again'):t('next')}</button>`);
-  return topBar()+`<div class="winner"><p>${over?t('gameWin'):t('roundWin')}</p><h2>${esc(name(s.p))}</h2></div>
-   <div class="prompt">${fillPrompt(G.prompt,s.c)}</div>${plist('score')}${botBtn()}`;
+  return topBar()+`<div class="winner pop"><p>${over?t('gameWin'):t('roundWin')}</p><h2>${esc(name(s.p))}</h2></div>
+   <div class="pop" style="animation-delay:.15s">${promptCard(G.prompt,s.c,esc(name(G.judge))+' · '+t('judge'))}</div>${board()}${botBtn()}`;
 }
 function render(){
   document.documentElement.lang=lang();
@@ -229,6 +291,21 @@ function render(){
   if(G&&!online)h+=`<div class="note">${t('offline')}</div>`;
   if(G&&err)h+=`<p class="err">${esc(err)}</p>`;
   app.innerHTML=h;
+}
+
+/* ---------- konfetti ---------- */
+function confetti(n){
+  try{if(matchMedia('(prefers-reduced-motion: reduce)').matches)return}catch(e){}
+  const c=$('#fx'),x=c.getContext('2d');if(!x)return;
+  const W=c.width=innerWidth,H=c.height=innerHeight;c.hidden=false;
+  const cs=['#ff5a47','#ffc21a','#ffffff','#18a0d8','#2bb673','#ec4899'];
+  const ps=Array.from({length:n},()=>({x:W/2+(Math.random()-.5)*W*.3,y:H*.35,vx:(Math.random()-.5)*14,vy:-Math.random()*14-4,r:Math.random()*Math.PI,vr:(Math.random()-.5)*.4,w:6+Math.random()*6,h:10+Math.random()*8,c:cs[Math.floor(Math.random()*cs.length)]}));
+  let f=0;
+  (function tick(){
+    x.clearRect(0,0,W,H);
+    for(const p of ps){p.vy+=.35;p.vx*=.99;p.x+=p.vx;p.y+=p.vy;p.r+=p.vr;x.save();x.translate(p.x,p.y);x.rotate(p.r);x.fillStyle=p.c;x.fillRect(-p.w/2,-p.h/2,p.w,p.h);x.restore()}
+    if(++f<150)requestAnimationFrame(tick);else{x.clearRect(0,0,W,H);c.hidden=true}
+  })();
 }
 
 /* ---------- tapahtumat ---------- */
@@ -254,6 +331,7 @@ document.addEventListener('click',e=>{
   if(a==='pick'){const c=+b.dataset.c,need=picks(G.prompt),k=sel.indexOf(c);if(k>=0)sel.splice(k,1);else{if(sel.length>=need)sel.shift();sel.push(c)}render();return}
   if(a==='play'){send({t:'play',cards:sel.slice()});return}
   if(a==='skip'){send({t:'skip'});return}
+  if(a==='reveal'){send({t:'reveal'});return}
   if(a==='addBot'){send({t:'addBot'});return}
   if(a==='rmBot'){send({t:'rmBot',id:b.dataset.id});return}
   if(a==='sub'){judgePick={r:G.round,i:+b.dataset.i};render();return}

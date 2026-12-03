@@ -46,7 +46,7 @@ function restart(g) {
   g.pDeck = shuffle(range(g.P.length)); g.pDisc = []; g.prompt = null;
   newRound(g);
 }
-function toJudge(g) { g.subs = shuffle(Object.keys(g.pend).map(p => ({ p, c: g.pend[p] }))); g.phase = 'judge'; }
+function toJudge(g) { g.subs = shuffle(Object.keys(g.pend).map(p => ({ p, c: g.pend[p] }))); g.revealed = 0; g.phase = 'judge'; }
 function checkAll(g) {
   if (g.phase !== 'play') return;
   const act = g.players.filter(p => p.id !== g.judge);
@@ -67,7 +67,8 @@ function view(g, me) {
     prompt: g.prompt == null ? null : g.P[g.prompt],
     players: g.players.map(p => ({ id: p.id, name: p.name, score: p.score, on: p.bot || p.ws.size > 0, bot: !!p.bot, played: !!g.pend[p.id] })),
     hand: me.hand.map(i => ({ i, text: g.A[i] })),
-    subs: g.phase === 'play' || g.phase === 'lobby' ? [] : g.subs.map(s => ({ c: s.c.map(i => g.A[i]), p: showWho ? s.p : null })),
+    subs: g.phase === 'play' || g.phase === 'lobby' ? [] : g.subs.map((s, i) => ({ c: g.phase !== 'judge' || i < (g.revealed || 0) ? s.c.map(i => g.A[i]) : null, p: showWho ? s.p : null })),
+    revealed: g.revealed || 0,
     win: g.win,
   };
 }
@@ -106,8 +107,11 @@ function scheduleBots(g) {
   }
   const j = g.players.find(p => p.id === g.judge);
   if (g.phase === 'judge' && j && j.bot && g.subs.length) {
-    const r = g.round;
-    later(`judge:${r}`, rnd(3000, 6000), () => {
+    const r = g.round, n = g.revealed || 0;
+    if (n < g.subs.length) later(`reveal:${r}:${n}`, rnd(1200, 2200), () => {
+      if (g.phase === 'judge' && g.round === r && g.revealed === n) g.revealed++;
+    });
+    else later(`judge:${r}`, rnd(2500, 4500), () => {
       if (g.phase !== 'judge' || g.round !== r) return;
       pickWinner(g, crypto.randomInt(g.subs.length));
     });
@@ -171,6 +175,11 @@ function handle(ws, m) {
       if (cs.length !== need) return;
       p.hand = p.hand.filter(c => !cs.includes(c)); g.pend[p.id] = cs; checkAll(g); break;
     }
+    case 'reveal': {
+      if (g.phase !== 'judge' || !(p.id === g.judge || isHost)) return;
+      if ((g.revealed || 0) >= g.subs.length) return;
+      g.revealed = (g.revealed || 0) + 1; break;
+    }
     case 'addBot': if (isHost) addBot(g); else return; break;
     case 'rmBot': {
       const b = g.players.find(x => x.bot && x.id === m.id);
@@ -183,7 +192,7 @@ function handle(ws, m) {
     case 'skip': if (isHost && g.phase === 'play' && Object.keys(g.pend).length) toJudge(g); break;
     case 'pick': {
       if (g.phase !== 'judge' || !(p.id === g.judge || isHost)) return;
-      if (!Number.isInteger(m.idx) || !g.subs[m.idx]) return;
+      if (!Number.isInteger(m.idx) || !g.subs[m.idx] || (g.revealed || 0) < g.subs.length) return;
       pickWinner(g, m.idx); break;
     }
     case 'next': if (g.phase === 'result') newRound(g); else if (g.phase === 'over') restart(g); else return; break;
