@@ -109,7 +109,7 @@ sudo rm -rf /opt/aukko && sudo userdel aukko
 
 ## Omien korttien lisääminen
 
-Peruskortit ovat tiedostossa `cards.js` ja aikuisten kaksimieliset kortit tiedostossa `cards-adult.js` (`fi` ja `sv`, `P` = kysymykset, `A` = vastaukset). Pelin luoja voi kytkeä aikuisten kortit pois päältä aloitusnäkymässä. Aukko merkitään kolmella alaviivalla `___`, ja kortissa voi olla enintään kaksi aukkoa. Muokkaa tiedostoa ja käynnistä palvelu uudelleen. Pelin luoja voi lisäksi lisätä pelikohtaisia omia kortteja aloitusnäkymässä.
+Kortit ovat kansiossa `cards/` tavallisina tekstitiedostoina, yksi kortti per rivi: `fi-kysymykset.txt`, `fi-vastaukset.txt`, `sv-fragor.txt` ja `sv-svar.txt`. Rivi, joka alkaa merkillä `#`, ohitetaan. Aukko merkitään kolmella alaviivalla `___`, ja kortissa voi olla enintään kaksi aukkoa. Muokkaa tiedostoa ja käynnistä palvelu uudelleen. Pelin luoja voi lisäksi lisätä pelikohtaisia omia kortteja aloitusnäkymässä.
 
 ## Rajat
 
