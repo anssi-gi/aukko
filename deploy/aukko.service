@@ -1,0 +1,41 @@
+[Unit]
+Description=Aukko-juhlapeli (Node.js)
+After=network.target
+
+[Service]
+Type=simple
+User=aukko
+Group=aukko
+WorkingDirectory=/opt/aukko
+ExecStart=/usr/bin/node /opt/aukko/server.js
+Environment=NODE_ENV=production
+Environment=HOST=127.0.0.1
+Environment=PORT=3100
+Restart=always
+RestartSec=3
+
+# Eristys: peli ei näe muuta konetta eikä voi kirjoittaa minnekään
+NoNewPrivileges=true
+ProtectSystem=strict
+ProtectHome=true
+PrivateTmp=true
+PrivateDevices=true
+ProtectKernelTunables=true
+ProtectKernelModules=true
+ProtectControlGroups=true
+ProtectClock=true
+ProtectHostname=true
+RestrictAddressFamilies=AF_INET AF_INET6 AF_UNIX
+RestrictNamespaces=true
+RestrictSUIDSGID=true
+LockPersonality=true
+CapabilityBoundingSet=
+SystemCallArchitectures=native
+
+# Resurssirajat, jotta peli ei hidasta muita palveluita
+MemoryMax=256M
+CPUQuota=50%
+TasksMax=64
+
+[Install]
+WantedBy=multi-user.target

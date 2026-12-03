@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aukko</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Rubik:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+/* VOICE: rowdy party game, quick to read across a room
+   IDEA: printed game cards dealt to every phone at the table
+   PICTURE: the cards themselves – coral question card, white answer cards
+   COLOUR and TYPE: cobalt ground, coral prompt, white answers, mustard accent; Rubik 800/400
+   LAYOUT: one phone column, big tap targets, one action pinned at the bottom */
+:root{color-scheme:light dark;--bg:light-dark(#2438c9,#121a52);--bg2:light-dark(#1c2da6,#0c1240);--ink:#fff;--card:#fff;--cink:#15172b;--coral:#ff5a47;--mus:#ffc21a;--mute:light-dark(#c9d0ff,#a3abe0)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+html,body{height:100%}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.5 Rubik,system-ui,sans-serif;overflow-x:clip}
+button,input,textarea{font:inherit}
+h1,h2{font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style>
+</head>
+<body>
+<style>
+#app{max-width:560px;margin:0 auto;min-height:100%;display:flex;flex-direction:column;padding:16px 16px 120px}
+.top{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-bottom:14px;font-size:14px;color:var(--mute)}
+.logo{font-weight:800;font-size:22px;color:var(--ink);white-space:nowrap}
+.logo b{display:inline-block;background:var(--coral);color:#fff;border-radius:6px;padding:0 6px;margin-right:2px;transform:rotate(-4deg)}
+.lnk{background:none;border:0;color:var(--mute);text-decoration:underline;cursor:pointer;min-height:44px;padding:0 4px}
+.langs{display:flex;gap:4px;background:var(--bg2);border-radius:999px;padding:4px}
+.langs button{border:0;min-height:36px;min-width:48px;border-radius:999px;background:none;color:#fff;font-weight:600;cursor:pointer}
+.langs button.on{background:var(--mus);color:var(--cink)}
+.prompt{background:var(--coral);color:#fff;border-radius:18px;padding:20px 20px 24px;font-weight:800;font-size:clamp(21px,5.6vw,27px);line-height:1.2;box-shadow:0 10px 0 rgba(0,0,0,.18)}
+.prompt small{display:block;font-weight:600;font-size:13px;opacity:.9;margin-top:12px}
+.blank{display:inline-block;min-width:3.2em;border-bottom:3px solid #fff;height:1em;vertical-align:-.1em}
+.fill{background:#fff;color:var(--cink);border-radius:6px;padding:0 6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
+.hand{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-top:20px}
+.card{position:relative;background:var(--card);color:var(--cink);border:0;border-radius:14px;padding:14px 14px 30px;min-height:112px;text-align:left;font-weight:600;font-size:16px;line-height:1.25;cursor:pointer;box-shadow:0 5px 0 rgba(0,0,0,.2);transition:transform .15s}
+.card:disabled{cursor:default}
+.card:focus-visible,.btn:focus-visible,.lnk:focus-visible,.opt:focus-visible{outline:3px solid var(--mus);outline-offset:3px}
+.card.on{transform:translateY(-6px);box-shadow:0 0 0 4px var(--mus),0 9px 0 rgba(0,0,0,.25)}
+.card .n{position:absolute;right:10px;bottom:8px;width:24px;height:24px;border-radius:50%;background:var(--mus);color:var(--cink);font-size:14px;font-weight:800;display:grid;place-items:center}
+.card .tag{position:absolute;left:14px;bottom:9px;font-size:12px;color:#7b7f99;font-weight:400}
+.sub{display:flex;flex-direction:column;gap:12px;margin-top:20px}
+.sub .card{min-height:0;padding:16px;font-size:17px;font-weight:400}
+.sub .card .fill{background:#ffe7e3;font-weight:600}
+.bar{position:fixed;left:0;right:0;bottom:0;padding:14px 16px calc(14px + env(safe-area-inset-bottom));background:linear-gradient(transparent,var(--bg) 30%)}
+.bar .in{max-width:560px;margin:0 auto;display:flex;flex-direction:column;gap:8px}
+.btn{width:100%;min-height:54px;border:0;border-radius:14px;background:var(--mus);color:var(--cink);font-weight:800;font-size:18px;cursor:pointer;box-shadow:0 4px 0 rgba(0,0,0,.25)}
+.btn:disabled{opacity:.45;cursor:default}
+.btn.ghost{background:var(--bg2);color:#fff;min-height:46px;font-size:16px;font-weight:600}
+.note{background:var(--bg2);border-radius:14px;padding:14px 16px;margin-top:16px;color:var(--mute)}
+.note b{color:#fff}
+.err{color:var(--mus);font-size:14px;margin:8px 0 0;min-height:1em}
+</style>
+<style>
+.home h1{font-size:clamp(40px,11vw,56px);margin:4px 0 6px}
+.home h1 b{display:inline-block;background:var(--coral);border-radius:10px;padding:0 10px;transform:rotate(-3deg)}
+.lead{color:var(--mute);margin:0 0 20px;max-width:40ch}
+.sec{background:var(--bg2);border-radius:18px;padding:16px;margin-bottom:14px}
+.sec h2{font-size:18px;margin-bottom:10px}
+.sec label{display:block;font-size:14px;color:var(--mute);margin:12px 0 6px}
+input[type=text],textarea{width:100%;min-height:48px;border:2px solid transparent;border-radius:12px;padding:10px 12px;background:#fff;color:var(--cink);font-size:16px}
+input:focus,textarea:focus{outline:none;border-color:var(--mus)}
+textarea{min-height:96px;resize:vertical;line-height:1.4}
+#code{text-transform:uppercase;letter-spacing:.3em;font-weight:800;font-size:22px;text-align:center}
+.row{display:flex;gap:8px}
+.row .btn{width:auto;flex:0 0 auto;padding:0 20px;min-height:48px;font-size:16px}
+.opts{display:flex;gap:8px;flex-wrap:wrap}
+.opt{min-height:44px;padding:0 16px;border-radius:999px;border:2px solid rgba(255,255,255,.35);background:none;color:#fff;font-weight:600;cursor:pointer}
+.opt.on{background:var(--mus);border-color:var(--mus);color:var(--cink)}
+.bigcode{text-align:center;margin:10px 0 18px}
+.bigcode span{display:block;font-size:14px;color:var(--mute)}
+.bigcode strong{display:inline-block;font-size:clamp(52px,16vw,76px);font-weight:800;letter-spacing:.12em;background:#fff;color:var(--cink);border-radius:18px;padding:4px 18px 4px 26px;margin-top:6px;box-shadow:0 8px 0 rgba(0,0,0,.2);transform:rotate(-2deg)}
+.plist{list-style:none;padding:0;margin:14px 0 0;display:flex;flex-direction:column;gap:8px}
+.plist li{display:flex;justify-content:space-between;align-items:center;gap:10px;background:var(--bg2);border-radius:12px;padding:11px 14px;font-weight:600}
+.plist li.lead1{box-shadow:inset 0 0 0 2px var(--mus)}
+.plist em{font-style:normal;font-weight:400;font-size:13px;color:var(--mute)}
+.plist .pts{font-weight:800;font-size:19px;color:var(--mus);white-space:nowrap}
+.plist .ok{color:var(--mus);font-weight:800;white-space:nowrap}
+.status{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:26px 0 6px}
+.status h2{font-size:clamp(24px,6.6vw,32px)}
+.status p{margin:0;color:var(--mute);max-width:32ch}
+.dots{display:flex;gap:8px}
+.dots i{width:12px;height:12px;border-radius:50%;background:var(--mus);animation:b 1s infinite alternate}
+.dots i:nth-child(2){animation-delay:.2s}.dots i:nth-child(3){animation-delay:.4s}
+@keyframes b{to{transform:translateY(-8px);opacity:.5}}
+.winner{text-align:center;margin:4px 0 16px}
+.winner p{margin:0;color:var(--mute)}
+.winner h2{font-size:clamp(30px,8vw,42px);margin-top:4px}
+</style>
+
+<div id="app"></div>
+<div class="bar" id="bar" hidden><div class="in" id="barIn"></div></div>
+
+<script>
+{
+const T={
+fi:{tag:'3–10 pelaajaa, jokainen omalla puhelimellaan',h1:'Täytä <b>aukko</b>.',lead:'Tuomari lukee kysymyskortin, muut täyttävät aukon hauskimmalla vastauksellaan.',name:'Nimesi',join:'Liity peliin',code:'Pelikoodi',go:'Liity',create:'Luo uusi peli',goal:'Pisteitä voittoon',cardLang:'Korttien kieli',custom:'Omat vastauskortit (valinnainen)',customPh:'Yksi kortti per rivi',createBtn:'Luo peli',needName:'Kirjoita ensin nimesi.',badCode:'Peliä ei löytynyt tällä koodilla.',offline:'Yhteys palvelimeen katkesi – yhdistetään uudelleen…',full:'Palvelin on täynnä, yritä hetken päästä.',tooMany:'Peli on täynnä (enintään 12 pelaajaa).',gone:'Et ole enää tässä pelissä. Liity uudelleen koodilla.',away:'poissa',hostNote:'Olet pelinjohtaja: sinä aloitat pelin ja voit ohittaa hitaat pelaajat.',lobby:'Odotetaan pelaajia',share:'Pyydä kavereita avaamaan tämä sama sivu ja syöttämään koodi.',players:'Pelaajat',host:'pelinjohtaja',you:'sinä',judge:'tuomari',start:'Aloita peli',need:n=>`Tarvitaan vielä ${n} pelaaja${n>1?'a':''}`,waitHost:'Odotetaan, että pelinjohtaja aloittaa pelin.',round:n=>`Kierros ${n}`,youJudge:'Olet tuomari',readAloud:'Lue kysymys ääneen ja odota vastauksia.',pick1:'Valitse yksi kortti',pick2:'Valitse kaksi korttia järjestyksessä',pickN:n=>`Valitse vielä ${n}`,play:'Pelaa',sent:'Vastaus lähetetty',waitOthers:'Odotetaan muita pelaajia…',answered:(a,b)=>`${a}/${b} vastannut`,skip:'Jatka ilman puuttuvia',judging:'Tuomari valitsee hauskimman…',choose:'Valitse hauskin vastaus',crown:'Julista voittaja',hostPick:'Pelinjohtajana voit valita tuomarin puolesta.',answers:n=>`${n} vastausta`,roundWin:'Kierroksen voittaja',gameWin:'Pelin voittaja',next:'Seuraava kierros',again:'Uusi peli samalla porukalla',leave:'Poistu',sure:'Varmasti?',connecting:'Yhdistetään…',slow:'Yhteys on hidas – tiedot voivat olla vanhoja.',late:'Liityit kesken kierroksen – pääset mukaan heti.',noCards:'Kortit loppuivat kesken.',played:'vastasi'},
+sv:{tag:'3–10 spelare, var och en med sin egen telefon',h1:'Fyll i <b>luckan</b>.',lead:'Domaren läser frågekortet, de andra fyller i luckan med sitt roligaste svar.',name:'Ditt namn',join:'Gå med i ett spel',code:'Spelkod',go:'Gå med',create:'Skapa nytt spel',goal:'Poäng för att vinna',cardLang:'Kortens språk',custom:'Egna svarskort (valfritt)',customPh:'Ett kort per rad',createBtn:'Skapa spel',needName:'Skriv först ditt namn.',badCode:'Inget spel hittades med den koden.',offline:'Anslutningen till servern bröts – ansluter igen…',full:'Servern är full, försök om en stund.',tooMany:'Spelet är fullt (högst 12 spelare).',gone:'Du är inte längre med i spelet. Gå med igen med koden.',away:'borta',hostNote:'Du är spelledare: du startar spelet och kan hoppa över långsamma spelare.',lobby:'Väntar på spelare',share:'Be vännerna öppna samma sida och skriva in koden.',players:'Spelare',host:'spelledare',you:'du',judge:'domare',start:'Starta spelet',need:n=>`Behöver ${n} spelare till`,waitHost:'Väntar på att spelledaren startar spelet.',round:n=>`Omgång ${n}`,youJudge:'Du är domare',readAloud:'Läs frågan högt och vänta på svaren.',pick1:'Välj ett kort',pick2:'Välj två kort i ordning',pickN:n=>`Välj ${n} till`,play:'Spela',sent:'Svaret skickat',waitOthers:'Väntar på de andra…',answered:(a,b)=>`${a}/${b} har svarat`,skip:'Fortsätt utan de som saknas',judging:'Domaren väljer det roligaste…',choose:'Välj det roligaste svaret',crown:'Utse vinnare',hostPick:'Som spelledare kan du välja i domarens ställe.',answers:n=>`${n} svar`,roundWin:'Omgångens vinnare',gameWin:'Spelets vinnare',next:'Nästa omgång',again:'Nytt spel med samma gäng',leave:'Lämna',sure:'Säker?',connecting:'Ansluter…',slow:'Anslutningen är långsam – uppgifterna kan vara gamla.',late:'Du gick med mitt i en omgång – du är med direkt.',noCards:'Korten tog slut.',played:'har svarat'}};
+
+
+const $=s=>document.querySelector(s);
+const app=$('#app'),bar=$('#bar'),barIn=$('#barIn');
+const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const picks=p=>Math.max(1,(String(p).match(/___/g)||[]).length);
+const LS='aukko';
+let L={lang:'fi',name:'',code:'',goal:5,custom:'',token:''};
+try{Object.assign(L,JSON.parse(localStorage.getItem(LS))||{})}catch(e){}
+if(!L.token||L.token.length<16){L.token=(crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join(''))}
+const keep=()=>{try{localStorage.setItem(LS,JSON.stringify(L))}catch(e){}};keep();
+let ws=null,online=false,G=null,err='',sel=[],selRound=0,judgePick=null,leaveArm=false,retry=0,wanted=null;
+const lang=()=>(G&&G.lang)||L.lang;
+const t=(k,...a)=>{const v=T[lang()][k];return typeof v==='function'?v(...a):v};
+const name=id=>{const p=G&&G.players.find(x=>x.id===id);return p?p.name:'?'};
+
+function fillPrompt(p,ans){
+  let i=0;
+  return esc(p).replace(/___/g,(m,off,str)=>{
+    const a=ans?ans[i++]:null;
+    if(a==null)return '<span class="blank"></span>';
+    const start=off===0||/[.:?!+]\s*$/.test(str.slice(0,off));
+    const s=String(a);
+    return '<span class="fill">'+esc(start?s:s.charAt(0).toLowerCase()+s.slice(1))+'</span>';
+  });
+}
+function setBar(h){bar.hidden=!h;barIn.innerHTML=h||''}
+
+/* ---------- yhteys ---------- */
+function connect(){
+  ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
+  ws.onopen=()=>{online=true;retry=0;if(wanted)send(wanted);else if(L.code)send({t:'resume',code:L.code});render()};
+  ws.onmessage=e=>{
+    let m;try{m=JSON.parse(e.data)}catch(x){return}
+    if(m.t==='state'){G=m;L.code=m.code;keep();wanted=null;err='';try{if(location.hash!=='#'+m.code)history.replaceState(null,'','#'+m.code)}catch(x){}render()}
+    if(m.t==='error'){wanted=null;if(m.k==='gone'||m.k==='badCode'&&L.code&&!G){L.code='';keep()}err=t(m.k)||m.k;render()}
+  };
+  ws.onclose=()=>{online=false;render();setTimeout(connect,Math.min(8000,500*2**retry++))};
+}
+function send(m){m.token=L.token;if(ws&&ws.readyState===1)ws.send(JSON.stringify(m));else wanted=m}
+
+/* ---------- näkymät ---------- */
+function topBar(){
+  return `<div class="top"><span class="logo"><b>A</b>ukko</span><span>${esc(G.code)}${G.round?' · '+t('round',G.round):''}</span><button class="lnk" data-a="leave">${leaveArm?t('sure'):t('leave')}</button></div>`;
+}
+function plist(mode){
+  const ps=G.players.slice();
+  if(mode==='score')ps.sort((a,b)=>b.score-a.score);
+  const top=Math.max(0,...ps.map(p=>p.score));
+  return `<ul class="plist">${ps.map(p=>{
+    const tags=[p.id===G.you?t('you'):'',p.id===G.host?t('host'):'',G.phase!=='lobby'&&p.id===G.judge?t('judge'):'',p.on?'':t('away')].filter(Boolean).join(' · ');
+    const right=mode==='lobby'?'':mode==='play'?(p.played?'<span class="ok">✓</span>':''):`<span class="pts">${p.score}/${G.goal}</span>`;
+    return `<li class="${mode==='score'&&top>0&&p.score===top?'lead1':''}"><span>${esc(p.name)}${tags?` <em>${esc(tags)}</em>`:''}</span>${right}</li>`}).join('')}</ul>`;
+}
+function home(){
+  setBar('');
+  const h=(location.hash||'').replace('#','').toUpperCase();
+  const pre=/^[A-Z]{4}$/.test(h)?h:'';
+  return `<div class="home">
+  <div class="top"><span class="logo"><b>A</b>ukko</span><div class="langs">${['fi','sv'].map(l=>`<button class="${L.lang===l?'on':''}" data-a="lang" data-l="${l}" aria-pressed="${L.lang===l}">${l.toUpperCase()}</button>`).join('')}</div></div>
+  <h1>${t('h1')}</h1><p class="lead">${t('lead')} ${t('tag')}.</p>
+  ${online?'':`<div class="note">${t('connecting')}</div>`}
+  <div class="sec"><label for="nm" style="margin-top:0">${t('name')}</label><input type="text" id="nm" maxlength="20" autocomplete="off" value="${esc(L.name)}"></div>
+  <div class="sec"><h2>${t('join')}</h2><div class="row"><input type="text" id="code" maxlength="4" autocomplete="off" placeholder="ABCD" value="${esc(pre)}" aria-label="${t('code')}"><button class="btn" data-a="join">${t('go')}</button></div></div>
+  <div class="sec"><h2>${t('create')}</h2>
+   <label>${t('cardLang')}</label><div class="opts">${[['fi','Suomi'],['sv','Svenska']].map(([l,n])=>`<button class="opt ${L.lang===l?'on':''}" data-a="lang" data-l="${l}">${n}</button>`).join('')}</div>
+   <label>${t('goal')}</label><div class="opts">${[3,5,7,10].map(g=>`<button class="opt ${L.goal===g?'on':''}" data-a="goal" data-g="${g}">${g}</button>`).join('')}</div>
+   <label for="cust">${t('custom')}</label><textarea id="cust" placeholder="${t('customPh')}">${esc(L.custom)}</textarea>
+   <div style="margin-top:14px"><button class="btn" data-a="create">${t('createBtn')}</button></div>
+  </div>
+  <p class="err">${esc(err)}</p></div>`;
+}
+function lobby(){
+  const isHost=G.host===G.you,n=G.players.length;
+  setBar(isHost?`<button class="btn" data-a="start" ${n>=3?'':'disabled'}>${n>=3?t('start'):t('need',3-n)}</button>`:'');
+  return topBar()+`<div class="bigcode"><span>${t('code')}</span><strong>${esc(G.code)}</strong></div>
+   <div class="status" style="padding-top:4px"><h2>${t('lobby')}</h2><p>${t('share')}</p>${isHost?'':`<div class="dots"><i></i><i></i><i></i></div><p>${t('waitHost')}</p>`}</div>
+   ${plist('lobby')}${isHost?`<div class="note">${t('hostNote')}</div>`:''}`;
+}
+function play(){
+  const p=G.prompt,need=picks(p),isJ=G.judge===G.you,isHost=G.host===G.you;
+  if(selRound!==G.round){sel=[];selRound=G.round}
+  const me=G.players.find(x=>x.id===G.you)||{};
+  const act=G.players.filter(x=>x.id!==G.judge),done=act.filter(x=>x.played).length;
+  const skip=isHost&&done>0&&done<act.length?`<button class="btn ghost" data-a="skip">${t('skip')}</button>`:'';
+  if(p==null){setBar('');return topBar()+`<div class="note">${t('noCards')}</div>`}
+  if(isJ){
+    setBar(skip);
+    return topBar()+`<div class="prompt">${fillPrompt(p)}<small>${t('youJudge')} · ${t('answered',done,act.length)}</small></div>
+    <div class="status"><h2>${t('youJudge')}</h2><p>${t('readAloud')}</p></div>${plist('play')}`;
+  }
+  if(me.played){
+    setBar(skip);
+    return topBar()+`<div class="prompt">${fillPrompt(p)}<small>${esc(name(G.judge))} · ${t('judge')}</small></div>
+    <div class="status"><div class="dots"><i></i><i></i><i></i></div><h2>${t('sent')}</h2><p>${t('waitOthers')} ${t('answered',done,act.length)}</p></div>${plist('play')}`;
+  }
+  const ids=G.hand.map(h=>h.i);sel=sel.filter(c=>ids.includes(c));
+  const left=need-sel.length,txt=i=>(G.hand.find(h=>h.i===i)||{}).text;
+  setBar(`<button class="btn" data-a="play" ${left===0?'':'disabled'}>${left===0?t('play'):t('pickN',left)}</button>`+skip);
+  return topBar()+`<div class="prompt">${fillPrompt(p,sel.length?sel.map(txt):null)}<small>${esc(name(G.judge))} · ${t('judge')} — ${need>1?t('pick2'):t('pick1')}</small></div>
+    <div class="hand">${G.hand.map(h=>{const k=sel.indexOf(h.i);return `<button class="card ${k>=0?'on':''}" data-a="pick" data-c="${h.i}" aria-pressed="${k>=0}">${esc(h.text)}${k>=0?`<span class="n">${k+1}</span>`:''}<span class="tag">Aukko</span></button>`}).join('')}</div>`;
+}
+function judge(){
+  const can=G.judge===G.you||G.host===G.you;
+  if(judgePick&&judgePick.r!==G.round)judgePick=null;
+  const jp=judgePick?judgePick.i:null;
+  setBar(can?`<button class="btn" data-a="crown" ${jp!=null?'':'disabled'}>${t('crown')}</button>`:'');
+  return topBar()+`<div class="prompt">${fillPrompt(G.prompt)}<small>${can?t('choose'):t('judging')} · ${t('answers',G.subs.length)}</small></div>
+   ${G.judge!==G.you&&G.host===G.you?`<div class="note">${t('hostPick')}</div>`:''}
+   <div class="sub">${G.subs.map((s,i)=>`<button class="card ${jp===i?'on':''}" data-a="sub" data-i="${i}" ${can?'':'disabled'} aria-pressed="${jp===i}">${fillPrompt(G.prompt,s.c)}</button>`).join('')}</div>`;
+}
+function result(){
+  const s=G.subs[G.win]||{p:null,c:[]},over=G.phase==='over';
+  setBar(`<button class="btn" data-a="next">${over?t('again'):t('next')}</button>`);
+  return topBar()+`<div class="winner"><p>${over?t('gameWin'):t('roundWin')}</p><h2>${esc(name(s.p))}</h2></div>
+   <div class="prompt">${fillPrompt(G.prompt,s.c)}</div>${plist('score')}`;
+}
+function render(){
+  document.documentElement.lang=lang();
+  let h;
+  if(!G)h=home();
+  else h=({lobby,play,judge,result,over:result}[G.phase]||lobby)();
+  if(G&&!online)h+=`<div class="note">${t('offline')}</div>`;
+  if(G&&err)h+=`<p class="err">${esc(err)}</p>`;
+  app.innerHTML=h;
+}
+
+/* ---------- tapahtumat ---------- */
+app.addEventListener('input',e=>{
+  const x=e.target;
+  if(x.id==='nm'){L.name=x.value;keep()}
+  if(x.id==='cust'){L.custom=x.value;keep()}
+  if(x.id==='code')x.value=x.value.toUpperCase().replace(/[^A-Z]/g,'');
+});
+function doJoin(){const c=$('#code').value;if(!L.name.trim()){err=t('needName');return render()}if(c.length!==4){err=t('badCode');return render()}err='';send({t:'join',code:c,name:L.name.trim()})}
+app.addEventListener('keydown',e=>{if(e.key==='Enter'&&e.target.id==='code')doJoin()});
+document.addEventListener('click',e=>{
+  const b=e.target.closest('[data-a]');if(!b||b.disabled)return;
+  const a=b.dataset.a;
+  if(a!=='leave')leaveArm=false;
+  if(a==='lang'){L.lang=b.dataset.l;keep();render();return}
+  if(a==='goal'){L.goal=+b.dataset.g;keep();render();return}
+  if(a==='create'){if(!L.name.trim()){err=t('needName');return render()}err='';send({t:'create',name:L.name.trim(),lang:L.lang,goal:L.goal,custom:L.custom});return}
+  if(a==='join'){doJoin();return}
+  if(!G)return;
+  if(a==='leave'){if(!leaveArm){leaveArm=true;render();return}leaveArm=false;send({t:'leave'});G=null;L.code='';keep();try{history.replaceState(null,'',location.pathname)}catch(x){}render();return}
+  if(a==='start'){send({t:'start'});return}
+  if(a==='pick'){const c=+b.dataset.c,need=picks(G.prompt),k=sel.indexOf(c);if(k>=0)sel.splice(k,1);else{if(sel.length>=need)sel.shift();sel.push(c)}render();return}
+  if(a==='play'){send({t:'play',cards:sel.slice()});return}
+  if(a==='skip'){send({t:'skip'});return}
+  if(a==='sub'){judgePick={r:G.round,i:+b.dataset.i};render();return}
+  if(a==='crown'&&judgePick){send({t:'pick',idx:judgePick.i});return}
+  if(a==='next'){send({t:'next'});return}
+});
+render();connect();
+}
+</script>
+</body>
+</html>
