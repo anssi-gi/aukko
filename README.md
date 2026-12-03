@@ -24,6 +24,22 @@ npm install
 npm start            # http://localhost:3100
 ```
 
+## Julkaisu Azure App Serviceen (suositus)
+
+1. Azure-portaali → **Create a resource** → **Web App**.
+   - Resource group: sama kuin etj:llä (esim. `etj-rg`)
+   - Name: esim. `aukko-peli` → osoite `https://aukko-peli.azurewebsites.net`
+   - Publish: **Code**, Runtime stack: **Node 20 LTS**, Operating System: **Linux**
+   - Pricing plan: olemassa oleva App Service plan (jos sama alue ja Linux) tai uusi Free F1
+2. **Deployment**-välilehti: Continuous deployment **Enable** → GitHub → `anssi-gi/aukko`, haara `main`.
+   Azure lisää repoon GitHub Actions -työnkulun, joka julkaisee jokaisen pushin automaattisesti.
+3. Luonnin jälkeen: Web App → **Settings → Configuration → General settings** → **Web sockets: On** → Save.
+   (Jos plan ei ole Free: samalla **Always on: On**, ettei peli nukahda.)
+4. Pidä instanssien määrä yhdessä (Scale out = 1): pelien tila on palvelimen muistissa.
+
+Palvelin tunnistaa App Servicen (`WEBSITE_SITE_NAME`) ja kuuntelee silloin `0.0.0.0:$PORT`. Uudelleenkäynnistys
+tai uusi julkaisu katkaisee käynnissä olevat pelit.
+
 ## Asennus virtuaalikoneelle GitHubista
 
 ### 1. DNS

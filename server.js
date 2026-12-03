@@ -8,7 +8,8 @@ const { WebSocketServer } = require('ws');
 const CARDS = require('./cards');
 
 const PORT = +process.env.PORT || 3100;
-const HOST = process.env.HOST || '127.0.0.1';      // kuuntele vain paikallisesti; nginx välittää
+// VM: kuuntele vain paikallisesti (nginx välittää). Azure App Service: kuuntele kaikkia.
+const HOST = process.env.HOST || (process.env.WEBSITE_SITE_NAME ? '0.0.0.0' : '127.0.0.1');
 const MAX_GAMES = +process.env.MAX_GAMES || 300;
 const MAX_PLAYERS = 12;
 const HAND = 7;
