@@ -113,6 +113,6 @@ Kortit ovat tiedostossa `cards.js` (`fi` ja `sv`, `P` = kysymykset, `A` = vastau
 
 ## Rajat
 
-- enintään 12 pelaajaa peliä kohden ja 300 samanaikaista peliä (`MAX_GAMES`)
+- enintään 12 pelaajaa peliä kohden (myös virtuaalipelaajat; pelinjohtaja lisää ne aulassa tai kierrosten välissä) ja 300 samanaikaista peliä (`MAX_GAMES`)
 - pelit, joissa ei ole ollut ketään 6 tuntiin, poistetaan
 - yhdeltä yhteydeltä otetaan vastaan enintään 120 viestiä 10 sekunnissa, ja viestin enimmäiskoko on 16 kt

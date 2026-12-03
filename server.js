@@ -55,7 +55,7 @@ function checkAll(g) {
 function ensureHost(g) {
   const h = g.players.find(p => p.id === g.hostId);
   if (h && h.ws.size) return;
-  const next = g.players.find(p => p.ws.size);
+  const next = g.players.find(p => !p.bot && p.ws.size);
   if (next) g.hostId = next.id;
 }
 
@@ -65,14 +65,64 @@ function view(g, me) {
     t: 'state', code: g.code, lang: g.lang, goal: g.goal, phase: g.phase, round: g.round,
     you: me.id, host: g.hostId, judge: g.judge,
     prompt: g.prompt == null ? null : g.P[g.prompt],
-    players: g.players.map(p => ({ id: p.id, name: p.name, score: p.score, on: p.ws.size > 0, played: !!g.pend[p.id] })),
+    players: g.players.map(p => ({ id: p.id, name: p.name, score: p.score, on: p.bot || p.ws.size > 0, bot: !!p.bot, played: !!g.pend[p.id] })),
     hand: me.hand.map(i => ({ i, text: g.A[i] })),
     subs: g.phase === 'play' || g.phase === 'lobby' ? [] : g.subs.map(s => ({ c: s.c.map(i => g.A[i]), p: showWho ? s.p : null })),
     win: g.win,
   };
 }
+/* ---------- virtuaalipelaajat ---------- */
+const BOT_NAMES = {
+  fi: ['Botti-Pertti', 'Robo-Raili', 'Kone-Kalle', 'Piiri-Pirjo', 'Bitti-Bertta', 'Servo-Seppo', 'Data-Doris', 'Algo-Aarne'],
+  sv: ['Robot-Rolf', 'Bot-Britta', 'Data-Dagny', 'Krets-Kurt', 'Bitte-Bengt', 'Servo-Signe', 'Algo-Arvid', 'Chip-Cissi'],
+};
+const rnd = (a, b) => a + crypto.randomInt(b - a);
+function addBot(g) {
+  if (g.players.length >= MAX_PLAYERS) return;
+  const used = new Set(g.players.map(p => p.name));
+  const name = BOT_NAMES[g.lang].find(n => !used.has(n)) || ('Botti ' + g.nextId);
+  const p = { id: 'p' + g.nextId++, token: null, bot: true, name, score: 0, hand: [], ws: new Set() };
+  g.players.push(p);
+  if (g.phase !== 'lobby') fillHand(g, p);
+}
+function scheduleBots(g) {
+  g.timers = g.timers || new Map();
+  const later = (key, ms, fn) => {
+    if (g.timers.has(key)) return;
+    g.timers.set(key, setTimeout(() => { g.timers.delete(key); if (games.get(g.code) === g) { fn(); broadcast(g); } }, ms));
+  };
+  if (g.phase === 'play') {
+    const need = picks(g.P[g.prompt]);
+    for (const p of g.players) {
+      if (!p.bot || p.id === g.judge || g.pend[p.id]) continue;
+      const r = g.round;
+      later(`play:${r}:${p.id}`, rnd(1500, 5000), () => {
+        if (g.phase !== 'play' || g.round !== r || g.pend[p.id] || !g.players.includes(p)) return;
+        const cs = shuffle(p.hand).slice(0, need);
+        if (cs.length !== need) return;
+        p.hand = p.hand.filter(c => !cs.includes(c)); g.pend[p.id] = cs; checkAll(g);
+      });
+    }
+  }
+  const j = g.players.find(p => p.id === g.judge);
+  if (g.phase === 'judge' && j && j.bot && g.subs.length) {
+    const r = g.round;
+    later(`judge:${r}`, rnd(3000, 6000), () => {
+      if (g.phase !== 'judge' || g.round !== r) return;
+      pickWinner(g, crypto.randomInt(g.subs.length));
+    });
+  }
+}
+function pickWinner(g, idx) {
+  const s = g.subs[idx]; if (!s) return;
+  const w = g.players.find(x => x.id === s.p); if (w) w.score++;
+  g.subs.forEach(x => g.aDisc.push(...x.c)); g.win = idx;
+  g.phase = w && w.score >= g.goal ? 'over' : 'result';
+}
+
 function broadcast(g) {
   g.last = Date.now();
+  scheduleBots(g);
   for (const p of g.players) { const msg = JSON.stringify(view(g, p)); for (const ws of p.ws) if (ws.readyState === 1) ws.send(msg); }
 }
 
@@ -121,13 +171,20 @@ function handle(ws, m) {
       if (cs.length !== need) return;
       p.hand = p.hand.filter(c => !cs.includes(c)); g.pend[p.id] = cs; checkAll(g); break;
     }
+    case 'addBot': if (isHost) addBot(g); else return; break;
+    case 'rmBot': {
+      const b = g.players.find(x => x.bot && x.id === m.id);
+      if (!isHost || !b) return;
+      b.hand.forEach(c => g.aDisc.push(c));
+      g.players = g.players.filter(x => x !== b);
+      if (g.phase === 'play') { delete g.pend[b.id]; checkAll(g); }
+      break;
+    }
     case 'skip': if (isHost && g.phase === 'play' && Object.keys(g.pend).length) toJudge(g); break;
     case 'pick': {
       if (g.phase !== 'judge' || !(p.id === g.judge || isHost)) return;
-      const s = g.subs[m.idx]; if (!Number.isInteger(m.idx) || !s) return;
-      const w = g.players.find(x => x.id === s.p); if (w) w.score++;
-      g.subs.forEach(x => g.aDisc.push(...x.c)); g.win = m.idx;
-      g.phase = w && w.score >= g.goal ? 'over' : 'result'; break;
+      if (!Number.isInteger(m.idx) || !g.subs[m.idx]) return;
+      pickWinner(g, m.idx); break;
     }
     case 'next': if (g.phase === 'result') newRound(g); else if (g.phase === 'over') restart(g); else return; break;
     case 'leave': {
@@ -139,7 +196,7 @@ function handle(ws, m) {
         g.players = g.players.filter(x => x !== p);
         if (g.phase === 'play') { delete g.pend[p.id]; checkAll(g); }
       }
-      if (!g.players.length) { games.delete(g.code); return; }
+      if (!g.players.some(x => !x.bot)) { games.delete(g.code); return; }
       ensureHost(g); break;
     }
     default: return;

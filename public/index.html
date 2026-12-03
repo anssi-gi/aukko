@@ -79,6 +79,8 @@ textarea{min-height:96px;resize:vertical;line-height:1.4}
 .plist li.lead1{box-shadow:inset 0 0 0 2px var(--mus)}
 .plist em{font-style:normal;font-weight:400;font-size:13px;color:var(--mute)}
 .plist .pts{font-weight:800;font-size:19px;color:var(--mus);white-space:nowrap}
+.plist .x{width:36px;height:36px;margin-left:8px;border:0;border-radius:10px;background:rgba(255,255,255,.14);color:#fff;font-size:20px;cursor:pointer;flex:none}
+.add{width:100%;min-height:48px;margin-top:10px;border:2px dashed rgba(255,255,255,.4);border-radius:12px;background:none;color:#fff;font-weight:600;cursor:pointer}
 .plist .ok{color:var(--mus);font-weight:800;white-space:nowrap}
 .status{display:flex;flex-direction:column;align-items:center;text-align:center;gap:10px;padding:26px 0 6px}
 .status h2{font-size:clamp(24px,6.6vw,32px)}
@@ -98,8 +100,8 @@ textarea{min-height:96px;resize:vertical;line-height:1.4}
 <script>
 {
 const T={
-fi:{tag:'3–10 pelaajaa, jokainen omalla puhelimellaan',h1:'Täytä <b>aukko</b>.',lead:'Tuomari lukee kysymyskortin, muut täyttävät aukon hauskimmalla vastauksellaan.',name:'Nimesi',join:'Liity peliin',code:'Pelikoodi',go:'Liity',create:'Luo uusi peli',goal:'Pisteitä voittoon',cardLang:'Korttien kieli',custom:'Omat vastauskortit (valinnainen)',customPh:'Yksi kortti per rivi',createBtn:'Luo peli',needName:'Kirjoita ensin nimesi.',badCode:'Peliä ei löytynyt tällä koodilla.',offline:'Yhteys palvelimeen katkesi – yhdistetään uudelleen…',full:'Palvelin on täynnä, yritä hetken päästä.',tooMany:'Peli on täynnä (enintään 12 pelaajaa).',gone:'Et ole enää tässä pelissä. Liity uudelleen koodilla.',away:'poissa',hostNote:'Olet pelinjohtaja: sinä aloitat pelin ja voit ohittaa hitaat pelaajat.',lobby:'Odotetaan pelaajia',share:'Pyydä kavereita avaamaan tämä sama sivu ja syöttämään koodi.',players:'Pelaajat',host:'pelinjohtaja',you:'sinä',judge:'tuomari',start:'Aloita peli',need:n=>`Tarvitaan vielä ${n} pelaaja${n>1?'a':''}`,waitHost:'Odotetaan, että pelinjohtaja aloittaa pelin.',round:n=>`Kierros ${n}`,youJudge:'Olet tuomari',readAloud:'Lue kysymys ääneen ja odota vastauksia.',pick1:'Valitse yksi kortti',pick2:'Valitse kaksi korttia järjestyksessä',pickN:n=>`Valitse vielä ${n}`,play:'Pelaa',sent:'Vastaus lähetetty',waitOthers:'Odotetaan muita pelaajia…',answered:(a,b)=>`${a}/${b} vastannut`,skip:'Jatka ilman puuttuvia',judging:'Tuomari valitsee hauskimman…',choose:'Valitse hauskin vastaus',crown:'Julista voittaja',hostPick:'Pelinjohtajana voit valita tuomarin puolesta.',answers:n=>`${n} vastausta`,roundWin:'Kierroksen voittaja',gameWin:'Pelin voittaja',next:'Seuraava kierros',again:'Uusi peli samalla porukalla',leave:'Poistu',sure:'Varmasti?',connecting:'Yhdistetään…',slow:'Yhteys on hidas – tiedot voivat olla vanhoja.',late:'Liityit kesken kierroksen – pääset mukaan heti.',noCards:'Kortit loppuivat kesken.',played:'vastasi'},
-sv:{tag:'3–10 spelare, var och en med sin egen telefon',h1:'Fyll i <b>luckan</b>.',lead:'Domaren läser frågekortet, de andra fyller i luckan med sitt roligaste svar.',name:'Ditt namn',join:'Gå med i ett spel',code:'Spelkod',go:'Gå med',create:'Skapa nytt spel',goal:'Poäng för att vinna',cardLang:'Kortens språk',custom:'Egna svarskort (valfritt)',customPh:'Ett kort per rad',createBtn:'Skapa spel',needName:'Skriv först ditt namn.',badCode:'Inget spel hittades med den koden.',offline:'Anslutningen till servern bröts – ansluter igen…',full:'Servern är full, försök om en stund.',tooMany:'Spelet är fullt (högst 12 spelare).',gone:'Du är inte längre med i spelet. Gå med igen med koden.',away:'borta',hostNote:'Du är spelledare: du startar spelet och kan hoppa över långsamma spelare.',lobby:'Väntar på spelare',share:'Be vännerna öppna samma sida och skriva in koden.',players:'Spelare',host:'spelledare',you:'du',judge:'domare',start:'Starta spelet',need:n=>`Behöver ${n} spelare till`,waitHost:'Väntar på att spelledaren startar spelet.',round:n=>`Omgång ${n}`,youJudge:'Du är domare',readAloud:'Läs frågan högt och vänta på svaren.',pick1:'Välj ett kort',pick2:'Välj två kort i ordning',pickN:n=>`Välj ${n} till`,play:'Spela',sent:'Svaret skickat',waitOthers:'Väntar på de andra…',answered:(a,b)=>`${a}/${b} har svarat`,skip:'Fortsätt utan de som saknas',judging:'Domaren väljer det roligaste…',choose:'Välj det roligaste svaret',crown:'Utse vinnare',hostPick:'Som spelledare kan du välja i domarens ställe.',answers:n=>`${n} svar`,roundWin:'Omgångens vinnare',gameWin:'Spelets vinnare',next:'Nästa omgång',again:'Nytt spel med samma gäng',leave:'Lämna',sure:'Säker?',connecting:'Ansluter…',slow:'Anslutningen är långsam – uppgifterna kan vara gamla.',late:'Du gick med mitt i en omgång – du är med direkt.',noCards:'Korten tog slut.',played:'har svarat'}};
+fi:{tag:'3–10 pelaajaa, jokainen omalla puhelimellaan',h1:'Täytä <b>aukko</b>.',lead:'Tuomari lukee kysymyskortin, muut täyttävät aukon hauskimmalla vastauksellaan.',name:'Nimesi',join:'Liity peliin',code:'Pelikoodi',go:'Liity',create:'Luo uusi peli',goal:'Pisteitä voittoon',cardLang:'Korttien kieli',custom:'Omat vastauskortit (valinnainen)',customPh:'Yksi kortti per rivi',createBtn:'Luo peli',needName:'Kirjoita ensin nimesi.',badCode:'Peliä ei löytynyt tällä koodilla.',offline:'Yhteys palvelimeen katkesi – yhdistetään uudelleen…',full:'Palvelin on täynnä, yritä hetken päästä.',tooMany:'Peli on täynnä (enintään 12 pelaajaa).',gone:'Et ole enää tässä pelissä. Liity uudelleen koodilla.',away:'poissa',bot:'virtuaali',addBot:'+ Lisää virtuaalipelaaja',rmBot:'Poista',hostNote:'Olet pelinjohtaja: sinä aloitat pelin ja voit ohittaa hitaat pelaajat.',lobby:'Odotetaan pelaajia',share:'Pyydä kavereita avaamaan tämä sama sivu ja syöttämään koodi.',players:'Pelaajat',host:'pelinjohtaja',you:'sinä',judge:'tuomari',start:'Aloita peli',need:n=>`Tarvitaan vielä ${n} pelaaja${n>1?'a':''}`,waitHost:'Odotetaan, että pelinjohtaja aloittaa pelin.',round:n=>`Kierros ${n}`,youJudge:'Olet tuomari',readAloud:'Lue kysymys ääneen ja odota vastauksia.',pick1:'Valitse yksi kortti',pick2:'Valitse kaksi korttia järjestyksessä',pickN:n=>`Valitse vielä ${n}`,play:'Pelaa',sent:'Vastaus lähetetty',waitOthers:'Odotetaan muita pelaajia…',answered:(a,b)=>`${a}/${b} vastannut`,skip:'Jatka ilman puuttuvia',judging:'Tuomari valitsee hauskimman…',choose:'Valitse hauskin vastaus',crown:'Julista voittaja',hostPick:'Pelinjohtajana voit valita tuomarin puolesta.',answers:n=>`${n} vastausta`,roundWin:'Kierroksen voittaja',gameWin:'Pelin voittaja',next:'Seuraava kierros',again:'Uusi peli samalla porukalla',leave:'Poistu',sure:'Varmasti?',connecting:'Yhdistetään…',slow:'Yhteys on hidas – tiedot voivat olla vanhoja.',late:'Liityit kesken kierroksen – pääset mukaan heti.',noCards:'Kortit loppuivat kesken.',played:'vastasi'},
+sv:{tag:'3–10 spelare, var och en med sin egen telefon',h1:'Fyll i <b>luckan</b>.',lead:'Domaren läser frågekortet, de andra fyller i luckan med sitt roligaste svar.',name:'Ditt namn',join:'Gå med i ett spel',code:'Spelkod',go:'Gå med',create:'Skapa nytt spel',goal:'Poäng för att vinna',cardLang:'Kortens språk',custom:'Egna svarskort (valfritt)',customPh:'Ett kort per rad',createBtn:'Skapa spel',needName:'Skriv först ditt namn.',badCode:'Inget spel hittades med den koden.',offline:'Anslutningen till servern bröts – ansluter igen…',full:'Servern är full, försök om en stund.',tooMany:'Spelet är fullt (högst 12 spelare).',gone:'Du är inte längre med i spelet. Gå med igen med koden.',away:'borta',bot:'virtuell',addBot:'+ Lägg till virtuell spelare',rmBot:'Ta bort',hostNote:'Du är spelledare: du startar spelet och kan hoppa över långsamma spelare.',lobby:'Väntar på spelare',share:'Be vännerna öppna samma sida och skriva in koden.',players:'Spelare',host:'spelledare',you:'du',judge:'domare',start:'Starta spelet',need:n=>`Behöver ${n} spelare till`,waitHost:'Väntar på att spelledaren startar spelet.',round:n=>`Omgång ${n}`,youJudge:'Du är domare',readAloud:'Läs frågan högt och vänta på svaren.',pick1:'Välj ett kort',pick2:'Välj två kort i ordning',pickN:n=>`Välj ${n} till`,play:'Spela',sent:'Svaret skickat',waitOthers:'Väntar på de andra…',answered:(a,b)=>`${a}/${b} har svarat`,skip:'Fortsätt utan de som saknas',judging:'Domaren väljer det roligaste…',choose:'Välj det roligaste svaret',crown:'Utse vinnare',hostPick:'Som spelledare kan du välja i domarens ställe.',answers:n=>`${n} svar`,roundWin:'Omgångens vinnare',gameWin:'Spelets vinnare',next:'Nästa omgång',again:'Nytt spel med samma gäng',leave:'Lämna',sure:'Säker?',connecting:'Ansluter…',slow:'Anslutningen är långsam – uppgifterna kan vara gamla.',late:'Du gick med mitt i en omgång – du är med direkt.',noCards:'Korten tog slut.',played:'har svarat'}};
 
 
 const $=s=>document.querySelector(s);
@@ -150,8 +152,9 @@ function plist(mode){
   if(mode==='score')ps.sort((a,b)=>b.score-a.score);
   const top=Math.max(0,...ps.map(p=>p.score));
   return `<ul class="plist">${ps.map(p=>{
-    const tags=[p.id===G.you?t('you'):'',p.id===G.host?t('host'):'',G.phase!=='lobby'&&p.id===G.judge?t('judge'):'',p.on?'':t('away')].filter(Boolean).join(' · ');
-    const right=mode==='lobby'?'':mode==='play'?(p.played?'<span class="ok">✓</span>':''):`<span class="pts">${p.score}/${G.goal}</span>`;
+    const tags=[p.id===G.you?t('you'):'',p.bot?t('bot'):'',p.id===G.host?t('host'):'',G.phase!=='lobby'&&p.id===G.judge?t('judge'):'',p.on?'':t('away')].filter(Boolean).join(' · ');
+    const rm=p.bot&&G.host===G.you&&(mode==='lobby'||mode==='score')?`<button class="x" data-a="rmBot" data-id="${esc(p.id)}" aria-label="${t('rmBot')} ${esc(p.name)}">×</button>`:'';
+    const right=mode==='lobby'?rm:mode==='score'&&rm?`<span style="display:flex;align-items:center"><span class="pts">${p.score}/${G.goal}</span>${rm}</span>`:mode==='play'?(p.played?'<span class="ok">✓</span>':''):`<span class="pts">${p.score}/${G.goal}</span>`;
     return `<li class="${mode==='score'&&top>0&&p.score===top?'lead1':''}"><span>${esc(p.name)}${tags?` <em>${esc(tags)}</em>`:''}</span>${right}</li>`}).join('')}</ul>`;
 }
 function home(){
@@ -172,12 +175,13 @@ function home(){
   </div>
   <p class="err">${esc(err)}</p></div>`;
 }
+function botBtn(){return G.host===G.you&&G.players.length<12?`<button class="add" data-a="addBot">${t('addBot')}</button>`:''}
 function lobby(){
   const isHost=G.host===G.you,n=G.players.length;
   setBar(isHost?`<button class="btn" data-a="start" ${n>=3?'':'disabled'}>${n>=3?t('start'):t('need',3-n)}</button>`:'');
   return topBar()+`<div class="bigcode"><span>${t('code')}</span><strong>${esc(G.code)}</strong></div>
    <div class="status" style="padding-top:4px"><h2>${t('lobby')}</h2><p>${t('share')}</p>${isHost?'':`<div class="dots"><i></i><i></i><i></i></div><p>${t('waitHost')}</p>`}</div>
-   ${plist('lobby')}${isHost?`<div class="note">${t('hostNote')}</div>`:''}`;
+   ${plist('lobby')}${botBtn()}${isHost?`<div class="note">${t('hostNote')}</div>`:''}`;
 }
 function play(){
   const p=G.prompt,need=picks(p),isJ=G.judge===G.you,isHost=G.host===G.you;
@@ -215,7 +219,7 @@ function result(){
   const s=G.subs[G.win]||{p:null,c:[]},over=G.phase==='over';
   setBar(`<button class="btn" data-a="next">${over?t('again'):t('next')}</button>`);
   return topBar()+`<div class="winner"><p>${over?t('gameWin'):t('roundWin')}</p><h2>${esc(name(s.p))}</h2></div>
-   <div class="prompt">${fillPrompt(G.prompt,s.c)}</div>${plist('score')}`;
+   <div class="prompt">${fillPrompt(G.prompt,s.c)}</div>${plist('score')}${botBtn()}`;
 }
 function render(){
   document.documentElement.lang=lang();
@@ -250,6 +254,8 @@ document.addEventListener('click',e=>{
   if(a==='pick'){const c=+b.dataset.c,need=picks(G.prompt),k=sel.indexOf(c);if(k>=0)sel.splice(k,1);else{if(sel.length>=need)sel.shift();sel.push(c)}render();return}
   if(a==='play'){send({t:'play',cards:sel.slice()});return}
   if(a==='skip'){send({t:'skip'});return}
+  if(a==='addBot'){send({t:'addBot'});return}
+  if(a==='rmBot'){send({t:'rmBot',id:b.dataset.id});return}
   if(a==='sub'){judgePick={r:G.round,i:+b.dataset.i};render();return}
   if(a==='crown'&&judgePick){send({t:'pick',idx:judgePick.i});return}
   if(a==='next'){send({t:'next'});return}
