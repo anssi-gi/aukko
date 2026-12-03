@@ -6,6 +6,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 const CARDS = require('./cards');
+const ADULT = require('./cards-adult');
 
 const PORT = +process.env.PORT || 3100;
 // VM: kuuntele vain paikallisesti (nginx välittää). Azure App Service: kuuntele kaikkia.
@@ -140,7 +141,8 @@ function handle(ws, m) {
     const lang = m.lang === 'sv' ? 'sv' : 'fi';
     const goal = [3, 5, 7, 10].includes(m.goal) ? m.goal : 5;
     const extra = String(m.custom || '').split('\n').map(s => clean(s, 80)).filter(Boolean).slice(0, 200);
-    const A = CARDS[lang].A.concat(extra), P = CARDS[lang].P.slice();
+    const adult = m.adult !== false;
+    const A = CARDS[lang].A.concat(adult ? ADULT[lang].A : [], extra), P = CARDS[lang].P.concat(adult ? ADULT[lang].P : []);
     const code = newCode();
     const p = { id: 'p1', token, name, score: 0, hand: [], ws: new Set() };
     const g = { code, lang, goal, hostId: 'p1', nextId: 2, players: [p], A, P, aDeck: shuffle(range(A.length)), aDisc: [], pDeck: shuffle(range(P.length)), pDisc: [], prompt: null, phase: 'lobby', round: 0, judge: null, pend: {}, subs: [], win: null, last: Date.now() };
