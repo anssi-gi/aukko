@@ -49,6 +49,16 @@ h1,h2{font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
 .prompt{position:relative;background:linear-gradient(160deg,#ff6b57,var(--coral) 40%,var(--coral2));color:#fff;border-radius:var(--r);padding:22px 20px 14px;font-weight:800;font-size:clamp(21px,5.8vw,28px);line-height:1.2;box-shadow:0 14px 30px -10px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.35)}
 .prompt .foot{display:flex;justify-content:space-between;align-items:center;gap:10px;margin-top:16px;line-height:1.3;font-size:13px;font-weight:600;opacity:.92}
 .prompt .foot em{font-style:normal;display:flex;align-items:center;gap:6px}
+.gloss{margin-top:12px;padding-top:10px;border-top:1px dashed rgba(255,255,255,.45);font-size:15px;font-weight:600;line-height:1.35;opacity:.95}
+.gloss .fill{background:rgba(255,255,255,.85)}
+.flag{display:inline-block;margin-right:6px;padding:0 6px;border-radius:5px;background:#fff;color:#1d4fb8;font-size:11px;font-weight:800;vertical-align:2px}
+.card .gl{display:block;margin-top:6px;font-size:13px;font-weight:400;font-style:italic;color:#5b5f80;line-height:1.3}
+.sub .card .gl .fill{background:#e6ecff;font-weight:600}
+.helper{flex:none;min-height:36px;padding:0 10px;border-radius:999px;border:2px solid rgba(255,255,255,.35);background:none;color:#fff;font-weight:700;font-size:13px;cursor:pointer}
+.pill{min-width:0}
+.pill b{flex:none}
+@media(max-width:430px){.top .lt{display:none}}
+.helper.on{background:#fff;color:#1d4fb8;border-color:#fff}
 .badge{background:#fff;color:var(--coral2);border-radius:999px;padding:3px 10px;font-weight:800;font-size:13px;white-space:nowrap}
 .blank{display:inline-block;min-width:3.2em;border-bottom:3px solid rgba(255,255,255,.95);height:1em;vertical-align:-.1em}
 .fill{background:#fff;color:var(--cink);border-radius:6px;padding:0 6px;box-decoration-break:clone;-webkit-box-decoration-break:clone}
@@ -150,13 +160,14 @@ const app=$('#app'),bar=$('#bar'),barIn=$('#barIn');
 const esc=s=>String(s??'').replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const picks=p=>Math.max(1,(String(p).match(/___/g)||[]).length);
 const LS='aukko';
-let L={lang:'fi',name:'',code:'',goal:5,custom:'',token:''};
+let L={lang:'fi',name:'',code:'',goal:5,custom:'',token:'',helper:false};
 try{Object.assign(L,JSON.parse(localStorage.getItem(LS))||{})}catch(e){}
 if(!L.token||L.token.length<16){L.token=(crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join(''))}
 const keep=()=>{try{localStorage.setItem(LS,JSON.stringify(L))}catch(e){}};keep();
 let ws=null,online=false,G=null,err='',sel=[],selRound=0,judgePick=null,leaveArm=false,retry=0,wanted=null;
 let dealtRound=-1,shownRevealed=0,revealRound=-1,fxRound=-1,lastBuzz='';
-const lang=()=>(G&&G.lang)||L.lang;
+const help=()=>!!(L.helper&&G&&G.lang==='sv');
+const lang=()=>help()?'fi':((G&&G.lang)||L.lang);
 const t=(k,...a)=>{const v=T[lang()][k];return typeof v==='function'?v(...a):v};
 const P=id=>G&&G.players.find(x=>x.id===id);
 const name=id=>{const p=P(id);return p?p.name:'?'};
@@ -175,9 +186,10 @@ function fillPrompt(p,ans){
     return '<span class="fill">'+esc(start?s:s.charAt(0).toLowerCase()+s.slice(1))+'</span>';
   });
 }
-function promptCard(text,ans,foot){
+function promptCard(text,ans,foot,fiText,fiAns){
   const n=picks(text);
-  return `<div class="prompt">${fillPrompt(text,ans)}<div class="foot"><em><span class="cmark">A</span>${foot||''}</em>${n>1?`<span class="badge">${t('pickBadge',n)}</span>`:''}</div></div>`;
+  const gl=help()&&fiText?`<div class="gloss"><span class="flag">FI</span>${fillPrompt(fiText,fiAns&&fiAns.every(x=>x)?fiAns:null)}</div>`:'';
+  return `<div class="prompt">${fillPrompt(text,ans)}${gl}<div class="foot"><em><span class="cmark">A</span>${foot||''}</em>${n>1?`<span class="badge">${t('pickBadge',n)}</span>`:''}</div></div>`;
 }
 function setBar(h){bar.hidden=!h;barIn.innerHTML=h||''}
 
@@ -196,7 +208,8 @@ function send(m){m.token=L.token;if(ws&&ws.readyState===1)ws.send(JSON.stringify
 
 /* ---------- näkymät ---------- */
 function topBar(){
-  return `<div class="top"><span class="logo"><span class="mark">A</span>Aukko</span><span class="pill"><b>${esc(G.code)}</b>${G.round?' · '+t('round',G.round):''}</span><button class="lnk" data-a="leave">${leaveArm?t('sure'):t('leave')}</button></div>`;
+  const hb=G.lang==='sv'?`<button class="helper${L.helper?' on':''}" data-a="helper" aria-pressed="${L.helper}" title="Suomennokset">Apu FI</button>`:'';
+  return `<div class="top"><span class="logo"><span class="mark">A</span><span class="lt">Aukko</span></span><span class="pill"><b>${esc(G.code)}</b>${G.round?' · '+t('round',G.round):''}</span>${hb}<button class="lnk" data-a="leave">${leaveArm?t('sure'):t('leave')}</button></div>`;
 }
 function strip(){
   return `<div class="strip">${G.players.map(p=>`<div class="av${p.id===G.you?' me':''}${p.on?'':' off'}${p.played?' done':''}${G.phase!=='lobby'&&p.id===G.judge?' judge':''}"><i style="background:${col(p.id)}">${ini(p.name)}</i><span>${esc(p.id===G.you?t('you'):p.name)}</span></div>`).join('')}</div>`;
@@ -219,7 +232,8 @@ function home(){
   <div class="hero" aria-hidden="true"><div class="h1">${esc(t('heroQ'))}</div><div class="h2">${esc(t('heroA1'))}</div><div class="h3">${esc(t('heroA2'))}</div></div>
   <h1>${t('h1')}</h1><p class="lead">${t('lead')} ${t('tag')}.</p>
   ${online?'':`<div class="note">${t('connecting')}</div>`}
-  <div class="sec"><label for="nm" style="margin-top:0">${t('name')}</label><input type="text" id="nm" maxlength="20" autocomplete="off" value="${esc(L.name)}"></div>
+  <div class="sec"><label for="nm" style="margin-top:0">${t('name')}</label><input type="text" id="nm" maxlength="20" autocomplete="off" value="${esc(L.name)}">
+   <div style="display:flex;align-items:center;gap:10px;margin-top:12px;font-size:14px;color:var(--mute)"><button class="helper${L.helper?' on':''}" data-a="helper" aria-pressed="${L.helper}">Apu FI</button><span>Apupyörät: suomennokset ruotsinkielisiin kortteihin. Näkyy vain sinulle.</span></div></div>
   <div class="sec"><h2>${t('join')}</h2><div class="row"><input type="text" id="code" maxlength="4" autocomplete="off" placeholder="ABCD" value="${esc(pre)}" aria-label="${t('code')}"><button class="btn" data-a="join">${t('go')}</button></div></div>
   <div class="sec"><h2>${t('create')}</h2>
    <label>${t('cardLang')}</label><div class="opts">${[['fi','Suomi'],['sv','Svenska']].map(([l,n])=>`<button class="opt ${L.lang===l?'on':''}" data-a="lang" data-l="${l}">${n}</button>`).join('')}</div>
@@ -246,18 +260,18 @@ function play(){
   if(isJ){
     buzz('j'+G.round,[60,40,60]);
     setBar(skip);
-    return topBar()+strip()+promptCard(p,null,t('answered',done,act.length))+`<div class="status"><h2>${t('youJudge')}</h2><p>${t('readAloud')}</p></div>`;
+    return topBar()+strip()+promptCard(p,null,t('answered',done,act.length),G.promptFi)+`<div class="status"><h2>${t('youJudge')}</h2><p>${t('readAloud')}</p></div>`;
   }
   if(me.played){
     setBar(skip);
-    return topBar()+strip()+promptCard(p,null,esc(name(G.judge))+' · '+t('judge'))+`<div class="status"><div class="dots"><i></i><i></i><i></i></div><h2>${t('sent')}</h2><p>${t('waitOthers')} ${t('answered',done,act.length)}</p></div>`;
+    return topBar()+strip()+promptCard(p,null,esc(name(G.judge))+' · '+t('judge'),G.promptFi)+`<div class="status"><div class="dots"><i></i><i></i><i></i></div><h2>${t('sent')}</h2><p>${t('waitOthers')} ${t('answered',done,act.length)}</p></div>`;
   }
   const ids=G.hand.map(h=>h.i);sel=sel.filter(c=>ids.includes(c));
-  const left=need-sel.length,txt=i=>(G.hand.find(h=>h.i===i)||{}).text;
+  const left=need-sel.length,txt=i=>(G.hand.find(h=>h.i===i)||{}).text,txf=i=>(G.hand.find(h=>h.i===i)||{}).fi;
   const deal=dealtRound!==G.round;dealtRound=G.round;
   setBar(`<button class="btn" data-a="play" ${left===0?'':'disabled'}>${left===0?t('play'):t('pickN',left)}</button>`+skip);
-  return topBar()+strip()+promptCard(p,sel.length?sel.map(txt):null,esc(name(G.judge))+' · '+t('judge'))+
-    `<div class="hand${deal?' deal':''}">${G.hand.map((h,k)=>{const n=sel.indexOf(h.i);return `<button class="card ${n>=0?'on':''}" style="--i:${k}" data-a="pick" data-c="${h.i}" aria-pressed="${n>=0}">${esc(h.text)}${n>=0?`<span class="n">${n+1}</span>`:''}<span class="cm">Aukko</span></button>`}).join('')}</div>`;
+  return topBar()+strip()+promptCard(p,sel.length?sel.map(txt):null,esc(name(G.judge))+' · '+t('judge'),G.promptFi,sel.length?sel.map(txf):null)+
+    `<div class="hand${deal?' deal':''}">${G.hand.map((h,k)=>{const n=sel.indexOf(h.i);return `<button class="card ${n>=0?'on':''}" style="--i:${k}" data-a="pick" data-c="${h.i}" aria-pressed="${n>=0}">${esc(h.text)}${help()&&h.fi?`<span class="gl">${esc(h.fi)}</span>`:''}${n>=0?`<span class="n">${n+1}</span>`:''}<span class="cm">Aukko</span></button>`}).join('')}</div>`;
 }
 function judge(){
   const jb=(P(G.judge)||{}).bot,can=G.judge===G.you||(G.host===G.you&&!jb),n=G.subs.length,rev=G.revealed||0,all=rev>=n;
@@ -267,12 +281,12 @@ function judge(){
   if(G.judge===G.you)buzz('r'+G.round,[40]);
   if(can&&!all)setBar(`<button class="btn" data-a="reveal">${t('reveal')} (${rev+1}/${n})</button>`);
   else setBar(can?`<button class="btn" data-a="crown" ${jp!=null?'':'disabled'}>${t('crown')}</button>`:'');
-  const html=topBar()+strip()+promptCard(G.prompt,null,all?(can?t('choose'):t('judging')):(can?t('tapReveal'):t('revealing',esc(name(G.judge)))))+
+  const html=topBar()+strip()+promptCard(G.prompt,null,all?(can?t('choose'):t('judging')):(can?t('tapReveal'):t('revealing',esc(name(G.judge)))),G.promptFi)+
    (G.judge!==G.you&&G.host===G.you&&!jb?`<div class="note">${t('hostPick')}</div>`:'')+
    `<div class="sub">${G.subs.map((s,i)=>{
      if(!s.c)return `<button class="back${can&&i===rev?' next':''}" data-a="reveal" ${can&&i===rev?'':'disabled'} aria-label="${t('reveal')}">A</button>`;
      const anim=i>=shownRevealed?' flip':'';
-     return `<button class="card${anim}${jp===i?' on':''}" data-a="sub" data-i="${i}" ${can&&all?'':'disabled'} aria-pressed="${jp===i}">${fillPrompt(G.prompt,s.c)}<span class="cm">${i+1}/${n}</span></button>`}).join('')}</div>`;
+     return `<button class="card${anim}${jp===i?' on':''}" data-a="sub" data-i="${i}" ${can&&all?'':'disabled'} aria-pressed="${jp===i}">${fillPrompt(G.prompt,s.c)}${help()&&G.promptFi&&s.cfi&&s.cfi.every(x=>x)?`<span class="gl">${fillPrompt(G.promptFi,s.cfi)}</span>`:''}<span class="cm">${i+1}/${n}</span></button>`}).join('')}</div>`;
   shownRevealed=rev;
   return html;
 }
@@ -281,7 +295,7 @@ function result(){
   if(fxRound!==G.round){fxRound=G.round;setTimeout(()=>confetti(over?260:120),60);if(s.p===G.you)buzz('w'+G.round,[80,50,80,50,160])}
   setBar(`<button class="btn" data-a="next">${over?t('again'):t('next')}</button>`);
   return topBar()+`<div class="winner pop"><p>${over?t('gameWin'):t('roundWin')}</p><h2>${esc(name(s.p))}</h2></div>
-   <div class="pop" style="animation-delay:.15s">${promptCard(G.prompt,s.c,esc(name(G.judge))+' · '+t('judge'))}</div>${board()}${botBtn()}`;
+   <div class="pop" style="animation-delay:.15s">${promptCard(G.prompt,s.c,esc(name(G.judge))+' · '+t('judge'),G.promptFi,s.cfi)}</div>${board()}${botBtn()}`;
 }
 function render(){
   document.documentElement.lang=lang();
@@ -325,6 +339,7 @@ document.addEventListener('click',e=>{
   if(a==='goal'){L.goal=+b.dataset.g;keep();render();return}
   if(a==='create'){if(!L.name.trim()){err=t('needName');return render()}err='';send({t:'create',name:L.name.trim(),lang:L.lang,goal:L.goal,custom:L.custom});return}
   if(a==='join'){doJoin();return}
+  if(a==='helper'){L.helper=!L.helper;keep();render();return}
   if(!G)return;
   if(a==='leave'){if(!leaveArm){leaveArm=true;render();return}leaveArm=false;send({t:'leave'});G=null;L.code='';keep();try{history.replaceState(null,'',location.pathname)}catch(x){}render();return}
   if(a==='start'){send({t:'start'});return}

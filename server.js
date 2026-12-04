@@ -6,6 +6,7 @@ const path = require('path');
 const crypto = require('crypto');
 const { WebSocketServer } = require('ws');
 const CARDS = require('./cards');
+const TRMAP = CARDS.TR || {};
 
 const PORT = +process.env.PORT || 3100;
 // VM: kuuntele vain paikallisesti (nginx välittää). Azure App Service: kuuntele kaikkia.
@@ -61,13 +62,15 @@ function ensureHost(g) {
 
 function view(g, me) {
   const showWho = g.phase === 'result' || g.phase === 'over';
+  const tm = TRMAP[g.lang], tr = t => (tm && tm.get(t)) || null;
   return {
     t: 'state', code: g.code, lang: g.lang, goal: g.goal, phase: g.phase, round: g.round,
     you: me.id, host: g.hostId, judge: g.judge,
     prompt: g.prompt == null ? null : g.P[g.prompt],
+    promptFi: g.prompt == null ? null : tr(g.P[g.prompt]),
     players: g.players.map(p => ({ id: p.id, name: p.name, score: p.score, on: p.bot || p.ws.size > 0, bot: !!p.bot, played: !!g.pend[p.id] })),
-    hand: me.hand.map(i => ({ i, text: g.A[i] })),
-    subs: g.phase === 'play' || g.phase === 'lobby' ? [] : g.subs.map((s, i) => ({ c: g.phase !== 'judge' || i < (g.revealed || 0) ? s.c.map(i => g.A[i]) : null, p: showWho ? s.p : null })),
+    hand: me.hand.map(i => ({ i, text: g.A[i], fi: tr(g.A[i]) })),
+    subs: g.phase === 'play' || g.phase === 'lobby' ? [] : g.subs.map((s, i) => (g.phase !== 'judge' || i < (g.revealed || 0) ? { c: s.c.map(i => g.A[i]), cfi: s.c.map(i => tr(g.A[i])), p: showWho ? s.p : null } : { c: null, p: null })),
     revealed: g.revealed || 0,
     win: g.win,
   };
