@@ -117,6 +117,36 @@ h1,h2{font-weight:800;line-height:1.05;margin:0;text-wrap:balance}
 @keyframes b{to{transform:translateY(-8px);opacity:.5}}
 </style>
 <style>
+body.tv #app{max-width:none;padding:2.5vh 3vw}
+.tvhead{display:flex;justify-content:space-between;align-items:center;margin-bottom:2vh;font-size:clamp(16px,1.3vw,28px)}
+.tvhead .logo{font-size:clamp(22px,2vw,40px)}
+.tvgrid{display:grid;grid-template-columns:minmax(0,1fr) minmax(220px,24vw);gap:3vw;align-items:start}
+.tvmain .prompt{font-size:clamp(28px,3.4vw,76px);padding:3vh 2.5vw 2vh}
+.tvmain .prompt .foot{font-size:clamp(14px,1.2vw,26px)}
+.tvmain .badge{font-size:clamp(13px,1.1vw,24px)}
+.tvstatus{display:flex;align-items:center;gap:16px;margin-top:4vh;font-size:clamp(18px,1.8vw,40px);color:var(--mute)}
+.prog{height:12px;border-radius:99px;background:rgba(255,255,255,.12);margin-top:2vh;overflow:hidden}.prog i{display:block;height:100%;background:var(--mus);border-radius:99px;transition:width .5s}
+.tvsub{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,22vw),1fr));gap:1.5vw;margin-top:3vh}
+.tvsub .card,.tvsub .back{min-height:16vh;font-size:clamp(18px,1.7vw,38px);padding:2.2vh 1.6vw;cursor:default}
+.tvsub .back{font-size:clamp(30px,3vw,64px)}
+.tvside{background:rgba(0,0,0,.22);border-radius:20px;padding:2vh 1.5vw}
+.tvside h3{margin:0 0 1.5vh;font-size:clamp(16px,1.3vw,28px);color:var(--mute)}
+.tvp{list-style:none;margin:0;padding:0;display:flex;flex-direction:column;gap:1.2vh}
+.tvp li{display:grid;grid-template-columns:auto minmax(0,1fr) auto;align-items:center;gap:1vw;font-weight:600;font-size:clamp(16px,1.5vw,32px)}
+.tvp li.off{opacity:.45}
+.tvp .av{width:auto}.tvp .av i{width:clamp(36px,3vw,64px);height:clamp(36px,3vw,64px);font-size:clamp(15px,1.3vw,28px)}
+.tvp .nm{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.tvp b{color:var(--mus);font-size:1.15em}
+.tvlobby{display:grid;grid-template-columns:auto minmax(0,1fr);gap:3vw;align-items:center}
+.tvlobby h1{font-size:clamp(34px,4vw,90px);margin:0 0 1vh}
+.tvurl{font-size:clamp(18px,1.6vw,36px);color:var(--mute);margin:0 0 3vh}.tvurl b{color:#fff}
+.tvlobby .bigcode{text-align:left}.tvlobby .bigcode strong{font-size:clamp(60px,8vw,180px)}
+.qr{background:#fff;border-radius:20px;padding:1.2vw;width:clamp(200px,24vw,520px);box-shadow:0 20px 40px -15px rgba(0,0,0,.7)}.qr svg{display:block;width:100%;height:auto}
+.tv .winner h2{font-size:clamp(40px,6vw,130px)}.tv .winner p{font-size:clamp(18px,1.6vw,36px)}
+.tvcenter{min-height:90vh;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2vh;text-align:center}
+.tvcenter h1{font-size:clamp(40px,6vw,120px)}.tvcenter p{color:var(--mute);font-size:clamp(18px,1.6vw,36px)}
+.mark.big{width:clamp(60px,6vw,120px);height:clamp(76px,7.6vw,150px);font-size:clamp(36px,4vw,80px);border-radius:14px}
+@media(max-width:900px){.tvgrid,.tvlobby{grid-template-columns:minmax(0,1fr)}}
 .home h1{font-size:clamp(42px,12vw,60px);margin:8px 0 8px}
 .home h1 b{display:inline-block;background:var(--coral);border-radius:10px;padding:0 10px;transform:rotate(-3deg);box-shadow:4px 4px 0 #fff}
 .lead{color:var(--mute);margin:0 0 18px;max-width:40ch}
@@ -143,6 +173,7 @@ textarea{min-height:96px;resize:vertical;line-height:1.4}
 .add{width:100%;min-height:50px;margin-top:10px;border:2px dashed rgba(255,255,255,.35);border-radius:12px;background:none;color:#fff;font-weight:600;cursor:pointer}
 </style>
 
+<script src="/qr.js" defer></script>
 <div id="app"></div>
 <canvas id="fx" hidden></canvas>
 <div class="bar-b" id="bar" hidden><div class="in" id="barIn"></div></div>
@@ -150,8 +181,8 @@ textarea{min-height:96px;resize:vertical;line-height:1.4}
 <script>
 {
 const T={
-fi:{pickBadge:n=>`Valitse ${n}`,reveal:'Käännä seuraava',tapReveal:'Käännä kortit yksi kerrallaan ja lue ääneen',revealing:n=>`${n} kääntää kortteja…`,heroQ:'Mikä nousee aamulla? ____',heroA1:'Aamuteltta',heroA2:'Mummon tuhkat purkissa',tag:'3–10 pelaajaa, jokainen omalla puhelimellaan',h1:'Täytä <b>aukko</b>.',lead:'Tuomari lukee kysymyskortin, muut täyttävät aukon hauskimmalla vastauksellaan.',name:'Nimesi',join:'Liity peliin',code:'Pelikoodi',go:'Liity',create:'Luo uusi peli',goal:'Pisteitä voittoon',cardLang:'Korttien kieli',custom:'Omat vastauskortit (valinnainen)',customPh:'Yksi kortti per rivi',createBtn:'Luo peli',needName:'Kirjoita ensin nimesi.',badCode:'Peliä ei löytynyt tällä koodilla.',offline:'Yhteys palvelimeen katkesi – yhdistetään uudelleen…',full:'Palvelin on täynnä, yritä hetken päästä.',tooMany:'Peli on täynnä (enintään 12 pelaajaa).',gone:'Et ole enää tässä pelissä. Liity uudelleen koodilla.',away:'poissa',bot:'virtuaali',addBot:'+ Lisää virtuaalipelaaja',rmBot:'Poista',hostNote:'Olet pelinjohtaja: sinä aloitat pelin ja voit ohittaa hitaat pelaajat.',lobby:'Odotetaan pelaajia',share:'Pyydä kavereita avaamaan tämä sama sivu ja syöttämään koodi.',players:'Pelaajat',host:'pelinjohtaja',you:'sinä',judge:'tuomari',start:'Aloita peli',need:n=>`Tarvitaan vielä ${n} pelaaja${n>1?'a':''}`,waitHost:'Odotetaan, että pelinjohtaja aloittaa pelin.',round:n=>`Kierros ${n}`,youJudge:'Olet tuomari',readAloud:'Lue kysymys ääneen ja odota vastauksia.',pick1:'Valitse yksi kortti',pick2:'Valitse kaksi korttia järjestyksessä',pickN:n=>`Valitse vielä ${n}`,play:'Pelaa',sent:'Vastaus lähetetty',waitOthers:'Odotetaan muita pelaajia…',answered:(a,b)=>`${a}/${b} vastannut`,skip:'Jatka ilman puuttuvia',judging:'Tuomari valitsee hauskimman…',choose:'Valitse hauskin vastaus',crown:'Julista voittaja',hostPick:'Pelinjohtajana voit valita tuomarin puolesta.',answers:n=>`${n} vastausta`,roundWin:'Kierroksen voittaja',gameWin:'Pelin voittaja',next:'Seuraava kierros',again:'Uusi peli samalla porukalla',leave:'Poistu',sure:'Varmasti?',connecting:'Yhdistetään…',slow:'Yhteys on hidas – tiedot voivat olla vanhoja.',late:'Liityit kesken kierroksen – pääset mukaan heti.',noCards:'Kortit loppuivat kesken.',played:'vastasi'},
-sv:{pickBadge:n=>`Välj ${n}`,reveal:'Vänd nästa',tapReveal:'Vänd korten ett i taget och läs högt',revealing:n=>`${n} vänder korten…`,heroQ:'Vad står upp på morgonen? ____',heroA1:'Morgontältet',heroA2:'Mormors aska i en burk',tag:'3–10 spelare, var och en med sin egen telefon',h1:'Fyll i <b>luckan</b>.',lead:'Domaren läser frågekortet, de andra fyller i luckan med sitt roligaste svar.',name:'Ditt namn',join:'Gå med i ett spel',code:'Spelkod',go:'Gå med',create:'Skapa nytt spel',goal:'Poäng för att vinna',cardLang:'Kortens språk',custom:'Egna svarskort (valfritt)',customPh:'Ett kort per rad',createBtn:'Skapa spel',needName:'Skriv först ditt namn.',badCode:'Inget spel hittades med den koden.',offline:'Anslutningen till servern bröts – ansluter igen…',full:'Servern är full, försök om en stund.',tooMany:'Spelet är fullt (högst 12 spelare).',gone:'Du är inte längre med i spelet. Gå med igen med koden.',away:'borta',bot:'virtuell',addBot:'+ Lägg till virtuell spelare',rmBot:'Ta bort',hostNote:'Du är spelledare: du startar spelet och kan hoppa över långsamma spelare.',lobby:'Väntar på spelare',share:'Be vännerna öppna samma sida och skriva in koden.',players:'Spelare',host:'spelledare',you:'du',judge:'domare',start:'Starta spelet',need:n=>`Behöver ${n} spelare till`,waitHost:'Väntar på att spelledaren startar spelet.',round:n=>`Omgång ${n}`,youJudge:'Du är domare',readAloud:'Läs frågan högt och vänta på svaren.',pick1:'Välj ett kort',pick2:'Välj två kort i ordning',pickN:n=>`Välj ${n} till`,play:'Spela',sent:'Svaret skickat',waitOthers:'Väntar på de andra…',answered:(a,b)=>`${a}/${b} har svarat`,skip:'Fortsätt utan de som saknas',judging:'Domaren väljer det roligaste…',choose:'Välj det roligaste svaret',crown:'Utse vinnare',hostPick:'Som spelledare kan du välja i domarens ställe.',answers:n=>`${n} svar`,roundWin:'Omgångens vinnare',gameWin:'Spelets vinnare',next:'Nästa omgång',again:'Nytt spel med samma gäng',leave:'Lämna',sure:'Säker?',connecting:'Ansluter…',slow:'Anslutningen är långsam – uppgifterna kan vara gamla.',late:'Du gick med mitt i en omgång – du är med direkt.',noCards:'Korten tog slut.',played:'har svarat'}};
+fi:{tvSec:'Pöytänäyttö (TV)',tvSecHint:'Avaa tämä sivu television tai läppärin selaimessa ja syötä pelikoodi. Pöytänäyttö näyttää pelin isolla, mutta ei kenenkään kortteja.',tvOpen:'Avaa pöytänäyttö',tvOpenHere:'Avaa pöytänäyttö uuteen ikkunaan',tvHint:u=>`Pöytänäyttö televisioon: avaa selaimessa ${u}`,tvScan:'Skannaa ja liity',tvOr:'tai mene osoitteeseen',tvWait:'Pelaajat valitsevat kortteja…',tvJudgeWait:n=>`${n} kääntää vastauksia`,tvJudgePick:n=>`${n} valitsee voittajan…`,tvNotFound:'Peliä ei löytynyt. Tarkista koodi.',tvPlayers:'Pelaajat',pickBadge:n=>`Valitse ${n}`,reveal:'Käännä seuraava',tapReveal:'Käännä kortit yksi kerrallaan ja lue ääneen',revealing:n=>`${n} kääntää kortteja…`,heroQ:'Mikä nousee aamulla? ____',heroA1:'Aamuteltta',heroA2:'Mummon tuhkat purkissa',tag:'3–10 pelaajaa, jokainen omalla puhelimellaan',h1:'Täytä <b>aukko</b>.',lead:'Tuomari lukee kysymyskortin, muut täyttävät aukon hauskimmalla vastauksellaan.',name:'Nimesi',join:'Liity peliin',code:'Pelikoodi',go:'Liity',create:'Luo uusi peli',goal:'Pisteitä voittoon',cardLang:'Korttien kieli',custom:'Omat vastauskortit (valinnainen)',customPh:'Yksi kortti per rivi',createBtn:'Luo peli',needName:'Kirjoita ensin nimesi.',badCode:'Peliä ei löytynyt tällä koodilla.',offline:'Yhteys palvelimeen katkesi – yhdistetään uudelleen…',full:'Palvelin on täynnä, yritä hetken päästä.',tooMany:'Peli on täynnä (enintään 12 pelaajaa).',gone:'Et ole enää tässä pelissä. Liity uudelleen koodilla.',away:'poissa',bot:'virtuaali',addBot:'+ Lisää virtuaalipelaaja',rmBot:'Poista',hostNote:'Olet pelinjohtaja: sinä aloitat pelin ja voit ohittaa hitaat pelaajat.',lobby:'Odotetaan pelaajia',share:'Pyydä kavereita avaamaan tämä sama sivu ja syöttämään koodi.',players:'Pelaajat',host:'pelinjohtaja',you:'sinä',judge:'tuomari',start:'Aloita peli',need:n=>`Tarvitaan vielä ${n} pelaaja${n>1?'a':''}`,waitHost:'Odotetaan, että pelinjohtaja aloittaa pelin.',round:n=>`Kierros ${n}`,youJudge:'Olet tuomari',readAloud:'Lue kysymys ääneen ja odota vastauksia.',pick1:'Valitse yksi kortti',pick2:'Valitse kaksi korttia järjestyksessä',pickN:n=>`Valitse vielä ${n}`,play:'Pelaa',sent:'Vastaus lähetetty',waitOthers:'Odotetaan muita pelaajia…',answered:(a,b)=>`${a}/${b} vastannut`,skip:'Jatka ilman puuttuvia',judging:'Tuomari valitsee hauskimman…',choose:'Valitse hauskin vastaus',crown:'Julista voittaja',hostPick:'Pelinjohtajana voit valita tuomarin puolesta.',answers:n=>`${n} vastausta`,roundWin:'Kierroksen voittaja',gameWin:'Pelin voittaja',next:'Seuraava kierros',again:'Uusi peli samalla porukalla',leave:'Poistu',sure:'Varmasti?',connecting:'Yhdistetään…',slow:'Yhteys on hidas – tiedot voivat olla vanhoja.',late:'Liityit kesken kierroksen – pääset mukaan heti.',noCards:'Kortit loppuivat kesken.',played:'vastasi'},
+sv:{tvSec:'Spelbord (TV)',tvSecHint:'Öppna den här sidan i tv:ns eller laptopens webbläsare och skriv in spelkoden. Spelbordet visar spelet stort, men inte någons kort.',tvOpen:'Öppna spelbordet',tvOpenHere:'Öppna spelbordet i ett nytt fönster',tvHint:u=>`Spelbord på tv:n: öppna ${u} i webbläsaren`,tvScan:'Skanna och gå med',tvOr:'eller gå till',tvWait:'Spelarna väljer kort…',tvJudgeWait:n=>`${n} vänder svaren`,tvJudgePick:n=>`${n} väljer vinnaren…`,tvNotFound:'Spelet hittades int. Kontrollera koden.',tvPlayers:'Spelare',pickBadge:n=>`Välj ${n}`,reveal:'Vänd nästa',tapReveal:'Vänd korten ett i taget och läs högt',revealing:n=>`${n} vänder korten…`,heroQ:'Vad står upp på morgonen? ____',heroA1:'Morgontältet',heroA2:'Mormors aska i en burk',tag:'3–10 spelare, var och en med sin egen telefon',h1:'Fyll i <b>luckan</b>.',lead:'Domaren läser frågekortet, de andra fyller i luckan med sitt roligaste svar.',name:'Ditt namn',join:'Gå med i ett spel',code:'Spelkod',go:'Gå med',create:'Skapa nytt spel',goal:'Poäng för att vinna',cardLang:'Kortens språk',custom:'Egna svarskort (valfritt)',customPh:'Ett kort per rad',createBtn:'Skapa spel',needName:'Skriv först ditt namn.',badCode:'Inget spel hittades med den koden.',offline:'Anslutningen till servern bröts – ansluter igen…',full:'Servern är full, försök om en stund.',tooMany:'Spelet är fullt (högst 12 spelare).',gone:'Du är inte längre med i spelet. Gå med igen med koden.',away:'borta',bot:'virtuell',addBot:'+ Lägg till virtuell spelare',rmBot:'Ta bort',hostNote:'Du är spelledare: du startar spelet och kan hoppa över långsamma spelare.',lobby:'Väntar på spelare',share:'Be vännerna öppna samma sida och skriva in koden.',players:'Spelare',host:'spelledare',you:'du',judge:'domare',start:'Starta spelet',need:n=>`Behöver ${n} spelare till`,waitHost:'Väntar på att spelledaren startar spelet.',round:n=>`Omgång ${n}`,youJudge:'Du är domare',readAloud:'Läs frågan högt och vänta på svaren.',pick1:'Välj ett kort',pick2:'Välj två kort i ordning',pickN:n=>`Välj ${n} till`,play:'Spela',sent:'Svaret skickat',waitOthers:'Väntar på de andra…',answered:(a,b)=>`${a}/${b} har svarat`,skip:'Fortsätt utan de som saknas',judging:'Domaren väljer det roligaste…',choose:'Välj det roligaste svaret',crown:'Utse vinnare',hostPick:'Som spelledare kan du välja i domarens ställe.',answers:n=>`${n} svar`,roundWin:'Omgångens vinnare',gameWin:'Spelets vinnare',next:'Nästa omgång',again:'Nytt spel med samma gäng',leave:'Lämna',sure:'Säker?',connecting:'Ansluter…',slow:'Anslutningen är långsam – uppgifterna kan vara gamla.',late:'Du gick med mitt i en omgång – du är med direkt.',noCards:'Korten tog slut.',played:'har svarat'}};
 
 
 
@@ -164,6 +195,8 @@ let L={lang:'fi',name:'',code:'',goal:5,custom:'',token:'',helper:false};
 try{Object.assign(L,JSON.parse(localStorage.getItem(LS))||{})}catch(e){}
 if(!L.token||L.token.length<16){L.token=(crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join(''))}
 const keep=()=>{try{localStorage.setItem(LS,JSON.stringify(L))}catch(e){}};keep();
+const TV=((new URLSearchParams(location.search).get('tv'))||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
+if(TV)document.body.classList.add('tv');
 let ws=null,online=false,G=null,err='',sel=[],selRound=0,judgePick=null,leaveArm=false,retry=0,wanted=null;
 let dealtRound=-1,shownRevealed=0,revealRound=-1,fxRound=-1,lastBuzz='';
 const help=()=>!!(L.helper&&G&&G.lang==='sv');
@@ -196,9 +229,11 @@ function setBar(h){bar.hidden=!h;barIn.innerHTML=h||''}
 /* ---------- yhteys ---------- */
 function connect(){
   ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
-  ws.onopen=()=>{online=true;retry=0;if(wanted)send(wanted);else if(L.code)send({t:'resume',code:L.code});render()};
+  ws.onopen=()=>{online=true;retry=0;if(TV)send({t:'watch',code:TV});else if(wanted)send(wanted);else if(L.code)send({t:'resume',code:L.code});render()};
   ws.onmessage=e=>{
     let m;try{m=JSON.parse(e.data)}catch(x){return}
+    if(m.t==='state'&&TV){G=m;err='';render();return}
+    if(m.t==='error'&&TV){err=m.k==='badCode'?t('tvNotFound'):(t(m.k)||m.k);render();return}
     if(m.t==='state'){G=m;L.code=m.code;keep();wanted=null;err='';try{if(location.hash!=='#'+m.code)history.replaceState(null,'','#'+m.code)}catch(x){}render()}
     if(m.t==='error'){wanted=null;if(m.k==='gone'||m.k==='badCode'&&L.code&&!G){L.code='';keep()}err=t(m.k)||m.k;render()}
   };
@@ -241,6 +276,7 @@ function home(){
    <label for="cust">${t('custom')}</label><textarea id="cust" placeholder="${t('customPh')}">${esc(L.custom)}</textarea>
    <div style="margin-top:14px"><button class="btn" data-a="create">${t('createBtn')}</button></div>
   </div>
+  <div class="sec"><h2>${t('tvSec')}</h2><p style="margin:0 0 10px;color:var(--mute);font-size:14px">${t('tvSecHint')}</p><div class="row"><input type="text" id="tvcode" maxlength="4" autocomplete="off" placeholder="ABCD" aria-label="${t('code')}" style="text-transform:uppercase;letter-spacing:.3em;font-weight:800;font-size:22px;text-align:center"><button class="btn" data-a="tvgo">${t('tvOpen')}</button></div></div>
   <p class="err">${esc(err)}</p></div>`;
 }
 function lobby(){
@@ -248,7 +284,8 @@ function lobby(){
   setBar(isHost?`<button class="btn" data-a="start" ${n>=3?'':'disabled'}>${n>=3?t('start'):t('need',3-n)}</button>`:'');
   return topBar()+`<div class="bigcode"><span>${t('code')}</span><strong>${esc(G.code)}</strong></div>
    <div class="status" style="padding-top:4px"><h2>${t('lobby')}</h2><p>${t('share')}</p>${isHost?'':`<div class="dots"><i></i><i></i><i></i></div><p>${t('waitHost')}</p>`}</div>
-   ${board()}${botBtn()}${isHost?`<div class="note">${t('hostNote')}</div>`:''}`;
+   ${board()}${botBtn()}${isHost?`<div class="note">${t('hostNote')}</div>`:''}
+   <div class="note">${t('tvHint','<b>'+esc(location.host)+'/?tv='+esc(G.code)+'</b>')}<br><a class="lnk" style="display:inline-block;color:#fff" href="/?tv=${esc(G.code)}" target="_blank" rel="noopener">${t('tvOpenHere')}</a></div>`;
 }
 function play(){
   const p=G.prompt,need=picks(p),isJ=G.judge===G.you,isHost=G.host===G.you;
@@ -297,8 +334,41 @@ function result(){
   return topBar()+`<div class="winner pop"><p>${over?t('gameWin'):t('roundWin')}</p><h2>${esc(name(s.p))}</h2></div>
    <div class="pop" style="animation-delay:.15s">${promptCard(G.prompt,s.c,esc(name(G.judge))+' · '+t('judge'),G.promptFi,s.cfi)}</div>${board()}${botBtn()}`;
 }
+/* ---------- pöytänäyttö ---------- */
+let qrOk=false;
+function qrSvg(text){
+  try{const q=qrcode(0,'M');q.addData(text);q.make();return q.createSvgTag({cellSize:8,margin:2,scalable:true})}catch(e){return ''}
+}
+function tvPlayers(){
+  const ps=G.players.slice().sort((a,b)=>b.score-a.score);
+  return `<div class="tvside"><h3>${t('tvPlayers')}</h3><ul class="tvp">${ps.map(p=>`<li class="${p.on?'':'off'}"><span class="av${p.played&&G.phase==='play'?' done':''}${G.phase!=='lobby'&&p.id===G.judge?' judge':''}"><i style="background:${col(p.id)}">${ini(p.name)}</i></span><span class="nm">${esc(p.name)}</span>${G.phase==='lobby'?'':`<b>${p.score}</b>`}</li>`).join('')}</ul></div>`;
+}
+function renderTV(){
+  setBar('');
+  if(!G)return `<div class="tvcenter"><span class="mark big">A</span><h1>Aukko</h1><p>${err?esc(err):t('connecting')}</p></div>`;
+  const head=`<div class="tvhead"><span class="logo"><span class="mark">A</span>Aukko</span><span class="pill"><b>${esc(G.code)}</b>${G.round?' · '+t('round',G.round):''}</span></div>`;
+  const url=location.origin+'/#'+G.code;
+  if(G.phase==='lobby'){
+    return head+`<div class="tvgrid"><div class="tvmain tvlobby"><div class="qr">${qrSvg(url)}</div><div><h1>${t('tvScan')}</h1><p class="tvurl">${t('tvOr')} <b>${esc(location.host)}</b></p><div class="bigcode"><span>${t('code')}</span><strong>${esc(G.code)}</strong></div></div></div>${tvPlayers()}</div>`;
+  }
+  const act=G.players.filter(x=>x.id!==G.judge),done=act.filter(x=>x.played).length;
+  if(G.phase==='play'){
+    return head+`<div class="tvgrid"><div class="tvmain">${promptCard(G.prompt,null,esc(name(G.judge))+' · '+t('judge'))}<div class="tvstatus"><div class="dots"><i></i><i></i><i></i></div><span>${t('tvWait')} ${t('answered',done,act.length)}</span></div><div class="prog"><i style="width:${act.length?done/act.length*100:0}%"></i></div></div>${tvPlayers()}</div>`;
+  }
+  if(G.phase==='judge'){
+    const n=G.subs.length,rev=G.revealed||0;
+    if(revealRound!==G.round){revealRound=G.round;shownRevealed=0}
+    const cards=G.subs.map((s,i)=>s.c?`<div class="card${i>=shownRevealed?' flip':''}">${fillPrompt(G.prompt,s.c)}</div>`:`<div class="back">A</div>`).join('');
+    shownRevealed=rev;
+    return head+`<div class="tvgrid"><div class="tvmain">${promptCard(G.prompt,null,rev<n?t('tvJudgeWait',esc(name(G.judge))):t('tvJudgePick',esc(name(G.judge))))}<div class="sub tvsub">${cards}</div></div>${tvPlayers()}</div>`;
+  }
+  const s=G.subs[G.win]||{p:null,c:[]},over=G.phase==='over';
+  if(fxRound!==G.round){fxRound=G.round;setTimeout(()=>confetti(over?400:200),60)}
+  return head+`<div class="tvgrid"><div class="tvmain"><div class="winner pop"><p>${over?t('gameWin'):t('roundWin')}</p><h2>${esc(name(s.p))}</h2></div><div class="pop" style="animation-delay:.15s">${promptCard(G.prompt,s.c,esc(name(G.judge))+' · '+t('judge'))}</div></div>${tvPlayers()}</div>`;
+}
 function render(){
   document.documentElement.lang=lang();
+  if(TV){app.innerHTML=renderTV();return}
   let h;
   if(!G)h=home();
   else h=({lobby,play,judge,result,over:result}[G.phase]||lobby)();
@@ -338,6 +408,7 @@ document.addEventListener('click',e=>{
   if(a==='lang'){L.lang=b.dataset.l;keep();render();return}
   if(a==='goal'){L.goal=+b.dataset.g;keep();render();return}
   if(a==='create'){if(!L.name.trim()){err=t('needName');return render()}err='';send({t:'create',name:L.name.trim(),lang:L.lang,goal:L.goal,custom:L.custom});return}
+  if(a==='tvgo'){const v=($('#tvcode').value||'').toUpperCase().replace(/[^A-Z]/g,'');if(v.length===4)location.href='/?tv='+v;return}
   if(a==='join'){doJoin();return}
   if(a==='helper'){L.helper=!L.helper;keep();render();return}
   if(!G)return;
@@ -354,6 +425,7 @@ document.addEventListener('click',e=>{
   if(a==='next'){send({t:'next'});return}
 });
 render();connect();
+if(TV){const wl=async()=>{try{if(navigator.wakeLock)await navigator.wakeLock.request('screen')}catch(e){}};wl();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wl()})}
 }
 </script>
 </body>

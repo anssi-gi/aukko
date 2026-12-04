@@ -86,6 +86,12 @@ Palvelu kuuntelee `$PORT`-muuttujan porttia (oletus 3100). Pysyvää levyä ei t
 
 ---
 
+## Pöytänäyttö (TV)
+
+Avaa televisiossa, läppärissä tai projektorilla osoite `https://<pelin-osoite>/?tv=KOODI` (tai etusivun kohta *Pöytänäyttö*).
+Näyttö seuraa peliä katsojana: aulassa QR-koodi pelaajien liittymiseen, pelin aikana kysymys, vastanneet,
+tuomarin kääntämät vastaukset, voittaja ja pisteet. Korttikäsiä ei näytetä. Enintään 10 näyttöä peliä kohden.
+
 ## Ylläpito
 
 | Tehtävä | Komento |

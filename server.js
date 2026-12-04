@@ -17,6 +17,8 @@ const HAND = 7;
 const IDLE_MS = 6 * 3600 * 1000;                  // tyhjä/hiljainen peli poistetaan 6 h jälkeen
 
 const INDEX = fs.readFileSync(path.join(__dirname, 'public', 'index.html'));
+let QRJS = '';
+try { QRJS = fs.readFileSync(require.resolve('qrcode-generator/qrcode.js')); } catch { console.warn('qrcode-generator puuttuu'); }
 const games = new Map();
 
 const shuffle = a => { a = a.slice(); for (let i = a.length - 1; i > 0; i--) { const j = crypto.randomInt(i + 1); [a[i], a[j]] = [a[j], a[i]]; } return a; };
@@ -65,11 +67,11 @@ function view(g, me) {
   const tm = TRMAP[g.lang], tr = t => (tm && tm.get(t)) || null;
   return {
     t: 'state', code: g.code, lang: g.lang, goal: g.goal, phase: g.phase, round: g.round,
-    you: me.id, host: g.hostId, judge: g.judge,
+    you: me ? me.id : null, tv: !me, host: g.hostId, judge: g.judge,
     prompt: g.prompt == null ? null : g.P[g.prompt],
     promptFi: g.prompt == null ? null : tr(g.P[g.prompt]),
     players: g.players.map(p => ({ id: p.id, name: p.name, score: p.score, on: p.bot || p.ws.size > 0, bot: !!p.bot, played: !!g.pend[p.id] })),
-    hand: me.hand.map(i => ({ i, text: g.A[i], fi: tr(g.A[i]) })),
+    hand: me ? me.hand.map(i => ({ i, text: g.A[i], fi: tr(g.A[i]) })) : [],
     subs: g.phase === 'play' || g.phase === 'lobby' ? [] : g.subs.map((s, i) => (g.phase !== 'judge' || i < (g.revealed || 0) ? { c: s.c.map(i => g.A[i]), cfi: s.c.map(i => tr(g.A[i])), p: showWho ? s.p : null } : { c: null, p: null })),
     revealed: g.revealed || 0,
     win: g.win,
@@ -131,11 +133,18 @@ function broadcast(g) {
   g.last = Date.now();
   scheduleBots(g);
   for (const p of g.players) { const msg = JSON.stringify(view(g, p)); for (const ws of p.ws) if (ws.readyState === 1) ws.send(msg); }
+  if (g.watchers && g.watchers.size) { const msg = JSON.stringify(view(g, null)); for (const ws of g.watchers) if (ws.readyState === 1) ws.send(msg); }
 }
 
 /* ---------- viestit ---------- */
+function detach(ws) {
+  const c = ws.ctx; if (!c) return;
+  if (c.p) c.p.ws.delete(ws);
+  if (c.watch && c.g.watchers) c.g.watchers.delete(ws);
+  ws.ctx = null;
+}
 function attach(ws, g, p) {
-  if (ws.ctx && ws.ctx.p) { ws.ctx.p.ws.delete(ws); }
+  detach(ws);
   ws.ctx = { g, p }; p.ws.add(ws); ensureHost(g);
 }
 function handle(ws, m) {
@@ -153,6 +162,15 @@ function handle(ws, m) {
     const g = { code, lang, goal, hostId: 'p1', nextId: 2, players: [p], A, P, aDeck: shuffle(range(A.length)), aDisc: [], pDeck: shuffle(range(P.length)), pDisc: [], prompt: null, phase: 'lobby', round: 0, judge: null, pend: {}, subs: [], win: null, last: Date.now() };
     games.set(code, g); attach(ws, g, p); return broadcast(g);
   }
+  if (m.t === 'watch') {
+    const g = games.get(clean(m.code, 4).toUpperCase());
+    if (!g) return err('badCode');
+    detach(ws);
+    g.watchers = g.watchers || new Set();
+    if (g.watchers.size >= 10) return err('full');
+    g.watchers.add(ws); ws.ctx = { g, p: null, watch: true };
+    return ws.send(JSON.stringify(view(g, null)));
+  }
   if (m.t === 'join' || m.t === 'resume') {
     const g = games.get(clean(m.code, 4).toUpperCase());
     if (!g) return err('badCode');
@@ -168,6 +186,7 @@ function handle(ws, m) {
     attach(ws, g, p); return broadcast(g);
   }
   const ctx = ws.ctx; if (!ctx) return err('badCode');
+  if (ctx.watch) { if (m.t === 'leave') detach(ws); return; }
   const { g, p } = ctx, isHost = p.id === g.hostId;
   switch (m.t) {
     case 'start': if (isHost && g.phase === 'lobby' && g.players.length >= 3) newRound(g); break;
@@ -220,6 +239,7 @@ function handle(ws, m) {
 const server = http.createServer((req, res) => {
   const u = req.url.split('?')[0];
   if (u === '/health') { res.writeHead(200, { 'content-type': 'text/plain' }); return res.end('ok ' + games.size); }
+  if (u === '/qr.js' && QRJS) { res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'public, max-age=86400' }); return res.end(QRJS); }
   if (u === '/' || u === '/index.html') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer',
       'content-security-policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'" });
@@ -237,7 +257,7 @@ wss.on('connection', ws => {
     let m; try { m = JSON.parse(raw); } catch { return; }
     if (m && typeof m === 'object') { try { handle(ws, m); } catch (e) { console.error(e); } }
   });
-  ws.on('close', () => { const c = ws.ctx; if (c) { c.p.ws.delete(ws); ensureHost(c.g); if (games.has(c.g.code)) broadcast(c.g); } });
+  ws.on('close', () => { const c = ws.ctx; if (!c) return; detach(ws); if (c.watch) return; ensureHost(c.g); if (games.has(c.g.code)) broadcast(c.g); });
 });
 setInterval(() => {
   for (const ws of wss.clients) { if (!ws.alive) { ws.terminate(); continue; } ws.alive = false; ws.ping(); }
