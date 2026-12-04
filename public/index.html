@@ -196,7 +196,8 @@ try{Object.assign(L,JSON.parse(localStorage.getItem(LS))||{})}catch(e){}
 if(!L.token||L.token.length<16){L.token=(crypto.randomUUID?crypto.randomUUID():Array.from(crypto.getRandomValues(new Uint8Array(16)),b=>b.toString(16).padStart(2,'0')).join(''))}
 const keep=()=>{try{localStorage.setItem(LS,JSON.stringify(L))}catch(e){}};keep();
 const TV=((new URLSearchParams(location.search).get('tv'))||'').toUpperCase().replace(/[^A-Z]/g,'').slice(0,4);
-if(TV)document.body.classList.add('tv');
+const TVENTRY=!TV&&/^\/tv\/?$/.test(location.pathname);
+if(TV||TVENTRY)document.body.classList.add('tv');
 let ws=null,online=false,G=null,err='',sel=[],selRound=0,judgePick=null,leaveArm=false,retry=0,wanted=null;
 let dealtRound=-1,shownRevealed=0,revealRound=-1,fxRound=-1,lastBuzz='';
 const help=()=>!!(L.helper&&G&&G.lang==='sv');
@@ -229,7 +230,7 @@ function setBar(h){bar.hidden=!h;barIn.innerHTML=h||''}
 /* ---------- yhteys ---------- */
 function connect(){
   ws=new WebSocket((location.protocol==='https:'?'wss://':'ws://')+location.host+'/ws');
-  ws.onopen=()=>{online=true;retry=0;if(TV)send({t:'watch',code:TV});else if(wanted)send(wanted);else if(L.code)send({t:'resume',code:L.code});render()};
+  ws.onopen=()=>{online=true;retry=0;if(TVENTRY)return;if(TV)send({t:'watch',code:TV});else if(wanted)send(wanted);else if(L.code)send({t:'resume',code:L.code});render()};
   ws.onmessage=e=>{
     let m;try{m=JSON.parse(e.data)}catch(x){return}
     if(m.t==='state'&&TV){G=m;err='';render();return}
@@ -285,7 +286,7 @@ function lobby(){
   return topBar()+`<div class="bigcode"><span>${t('code')}</span><strong>${esc(G.code)}</strong></div>
    <div class="status" style="padding-top:4px"><h2>${t('lobby')}</h2><p>${t('share')}</p>${isHost?'':`<div class="dots"><i></i><i></i><i></i></div><p>${t('waitHost')}</p>`}</div>
    ${board()}${botBtn()}${isHost?`<div class="note">${t('hostNote')}</div>`:''}
-   <div class="note">${t('tvHint','<b>'+esc(location.host)+'/?tv='+esc(G.code)+'</b>')}<br><a class="lnk" style="display:inline-block;color:#fff" href="/?tv=${esc(G.code)}" target="_blank" rel="noopener">${t('tvOpenHere')}</a></div>`;
+   <div class="note">${t('tvHint','<b>'+esc(location.host)+'/tv</b>')}<br><a class="lnk" style="display:inline-block;color:#fff" href="/?tv=${esc(G.code)}" target="_blank" rel="noopener">${t('tvOpenHere')}</a></div>`;
 }
 function play(){
   const p=G.prompt,need=picks(p),isJ=G.judge===G.you,isHost=G.host===G.you;
@@ -368,6 +369,7 @@ function renderTV(){
 }
 function render(){
   document.documentElement.lang=lang();
+  if(TVENTRY){setBar('');app.innerHTML=`<div class="tvcenter"><span class="mark big">A</span><h1>${t('tvSec')}</h1><p>${t('code')}</p><form id="tvf" style="display:flex;gap:16px"><input id="tvcode" type="text" maxlength="4" autocomplete="off" autofocus placeholder="ABCD" style="width:min(60vw,520px);font-size:clamp(40px,6vw,110px);font-weight:800;letter-spacing:.25em;text-align:center;text-transform:uppercase;border-radius:20px;padding:10px 20px"><button class="btn" style="width:auto;padding:0 40px;font-size:clamp(20px,2vw,40px)">OK</button></form></div>`;const f=$('#tvf');f.onsubmit=e=>{e.preventDefault();const v=($('#tvcode').value||'').toUpperCase().replace(/[^A-Z]/g,'');if(v.length===4)location.href='/?tv='+v};setTimeout(()=>{const i=$('#tvcode');i&&i.focus()},50);return}
   if(TV){app.innerHTML=renderTV();return}
   let h;
   if(!G)h=home();
@@ -424,7 +426,7 @@ document.addEventListener('click',e=>{
   if(a==='crown'&&judgePick){send({t:'pick',idx:judgePick.i});return}
   if(a==='next'){send({t:'next'});return}
 });
-render();connect();
+render();if(!TVENTRY)connect();
 if(TV){const wl=async()=>{try{if(navigator.wakeLock)await navigator.wakeLock.request('screen')}catch(e){}};wl();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wl()})}
 }
 </script>

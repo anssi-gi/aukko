@@ -240,7 +240,7 @@ const server = http.createServer((req, res) => {
   const u = req.url.split('?')[0];
   if (u === '/health') { res.writeHead(200, { 'content-type': 'text/plain' }); return res.end('ok ' + games.size); }
   if (u === '/qr.js' && QRJS) { res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'public, max-age=86400' }); return res.end(QRJS); }
-  if (u === '/' || u === '/index.html') {
+  if (u === '/' || u === '/index.html' || u === '/tv' || u === '/tv/') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer',
       'content-security-policy': "default-src 'self'; script-src 'self' 'unsafe-inline'; style-src 'self' 'unsafe-inline' https://fonts.googleapis.com; font-src https://fonts.gstatic.com; connect-src 'self'; img-src 'self' data:; frame-ancestors 'none'" });
     return res.end(INDEX);
