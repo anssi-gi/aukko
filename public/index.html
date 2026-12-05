@@ -428,6 +428,23 @@ document.addEventListener('click',e=>{
   if(a==='next'){send({t:'next'});return}
 });
 render();if(!TVENTRY)connect();
+/* Varayhteys pöytänäytölle: jos WebSocket ei aukea, haetaan tila tavallisella pyynnöllä */
+if(TV){let pollOn=false;
+  const poll=()=>{
+    if(online){pollOn=false;return}
+    pollOn=true;
+    const x=new XMLHttpRequest();
+    x.open('GET','/state?code='+TV+'&_='+Date.now());
+    x.onload=()=>{let m=null;try{m=JSON.parse(x.responseText)}catch(e){}
+      if(m&&m.t==='state'){if(!G||m.ver!==G.ver){G=m;err='';render()}}
+      else if(m&&m.t==='error'){err=t('tvNotFound');render()}
+      setTimeout(poll,1200)};
+    x.onerror=()=>setTimeout(poll,3000);
+    x.send();
+  };
+  setTimeout(()=>{if(!online&&!pollOn)poll()},4000);
+  setInterval(()=>{if(!online&&!pollOn)poll()},10000);
+}
 if(TV){const wl=()=>{try{if(navigator.wakeLock)navigator.wakeLock.request('screen').catch(()=>{})}catch(e){}};wl();document.addEventListener('visibilitychange',()=>{if(document.visibilityState==='visible')wl()})}
 }
 </script>

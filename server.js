@@ -75,6 +75,7 @@ function view(g, me) {
     subs: g.phase === 'play' || g.phase === 'lobby' ? [] : g.subs.map((s, i) => (g.phase !== 'judge' || i < (g.revealed || 0) ? { c: s.c.map(i => g.A[i]), cfi: s.c.map(i => tr(g.A[i])), p: showWho ? s.p : null } : { c: null, p: null })),
     revealed: g.revealed || 0,
     win: g.win,
+    ver: g.ver || 0,
   };
 }
 /* ---------- virtuaalipelaajat ---------- */
@@ -131,6 +132,7 @@ function pickWinner(g, idx) {
 
 function broadcast(g) {
   g.last = Date.now();
+  g.ver = (g.ver || 0) + 1;
   scheduleBots(g);
   for (const p of g.players) { const msg = JSON.stringify(view(g, p)); for (const ws of p.ws) if (ws.readyState === 1) ws.send(msg); }
   if (g.watchers && g.watchers.size) { const msg = JSON.stringify(view(g, null)); for (const ws of g.watchers) if (ws.readyState === 1) ws.send(msg); }
@@ -239,6 +241,14 @@ function handle(ws, m) {
 const server = http.createServer((req, res) => {
   const u = req.url.split('?')[0];
   if (u === '/health') { res.writeHead(200, { 'content-type': 'text/plain' }); return res.end('ok ' + games.size); }
+  if (u === '/state') {
+    // Varayhteys pöytänäytöille, joiden selain ei tue WebSocketia
+    const q = new URLSearchParams(req.url.split('?')[1] || '');
+    const g = games.get(clean(q.get('code'), 4).toUpperCase());
+    res.writeHead(g ? 200 : 404, { 'content-type': 'application/json; charset=utf-8', 'cache-control': 'no-store' });
+    if (g) g.last = Date.now();
+    return res.end(JSON.stringify(g ? view(g, null) : { t: 'error', k: 'badCode' }));
+  }
   if (u === '/qr.js' && QRJS) { res.writeHead(200, { 'content-type': 'text/javascript; charset=utf-8', 'cache-control': 'public, max-age=86400' }); return res.end(QRJS); }
   if (u === '/' || u === '/index.html' || u === '/tv' || u === '/tv/') {
     res.writeHead(200, { 'content-type': 'text/html; charset=utf-8', 'cache-control': 'no-cache', 'x-content-type-options': 'nosniff', 'referrer-policy': 'no-referrer',
